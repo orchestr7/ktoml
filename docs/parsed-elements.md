@@ -59,8 +59,7 @@ val byPath: Map<String, Foobar> = file.getRealTomlTables().associate { table ->
 }
 // byPath has keys "a" and "b.a".
 
-val table = file.findTableInAstByName("b.a")!!
-val decoded = Toml.decodeFromTomlNode<Foobar>(table)
+val decoded = byPath.getValue("b.a")
 ```
 
 Use the element API when you only need to select and decode tables. Use the internal AST only when

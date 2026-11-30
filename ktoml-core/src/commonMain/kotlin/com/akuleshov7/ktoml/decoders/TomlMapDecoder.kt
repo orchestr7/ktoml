@@ -28,6 +28,7 @@ import kotlinx.serialization.modules.SerializersModule
  * @param decodingElementIndex for iterating over the TOML table we are currently reading
  * @param kotlinxIndex for iteration inside the kotlinX loop: [decodeElementIndex -> decodeSerializableElement]
  * @param config TomlInput config
+ * @param exposedRootNode node exposed to a format-aware custom serializer
  * @property serializersModule
  * @property toml active TOML format
  */
@@ -41,6 +42,7 @@ public class TomlMapDecoder private constructor(
     private var kotlinxIndex: Int = 0,
     override val serializersModule: SerializersModule,
     final override val toml: Toml,
+    private val exposedRootNode: TomlNode = rootNode,
 ) : TomlAbstractDecoder(), TomlDecoder {
     public constructor(
         rootNode: TomlTable,
@@ -96,6 +98,7 @@ public class TomlMapDecoder private constructor(
         kotlinxIndex: Int = 0,
         serializersModule: SerializersModule,
         toml: Toml,
+        exposedRootNode: TomlNode = rootNode,
     ) : this(
         rootNode = rootNode,
         fullTableKey = TomlKey(listOf("")),
@@ -104,13 +107,14 @@ public class TomlMapDecoder private constructor(
         kotlinxIndex = kotlinxIndex,
         serializersModule = serializersModule,
         toml = toml,
+        exposedRootNode = exposedRootNode,
     )
 
-    override fun decodeTomlElement(): TomlElement = TomlElement(rootNode)
+    override fun decodeTomlElement(): TomlElement = TomlElement(exposedRootNode)
 
     override fun decodeElementIndex(descriptor: SerialDescriptor): Int {
         // stubs are internal technical nodes that are not needed in this scenario
-        if (rootNode.children[decodingElementIndex] is TomlStubEmptyNode) {
+        if (rootNode.children.getOrNull(decodingElementIndex) is TomlStubEmptyNode) {
             skipStubs()
         } else {
             // we will iterate in the following way:
@@ -233,12 +237,14 @@ public class TomlMapDecoder private constructor(
             rootNode: TomlFile,
             config: TomlInputConfig,
             toml: Toml,
+            exposedRootNode: TomlNode = rootNode,
         ): T {
             val decoder = TomlMapDecoder(
                 rootNode,
                 config,
                 serializersModule = toml.serializersModule,
                 toml = toml,
+                exposedRootNode = exposedRootNode,
             )
             return decoder.decodeSerializableValue(deserializer)
         }

@@ -237,7 +237,7 @@ public open class Toml(
                 config,
                 decodingToml,
             )
-            StructureKind.MAP -> TomlMapDecoder.decode(deserializer, parsedToml, config, decodingToml)
+            StructureKind.MAP -> TomlMapDecoder.decode(deserializer, parsedToml, config, decodingToml, exposedRootNode)
             else -> TomlMainDecoder.decode(deserializer, parsedToml, config, decodingToml, exposedRootNode)
         }
     }

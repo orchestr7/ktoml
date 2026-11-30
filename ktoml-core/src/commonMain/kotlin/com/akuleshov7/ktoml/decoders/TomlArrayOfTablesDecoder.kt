@@ -6,13 +6,12 @@ import com.akuleshov7.ktoml.TomlElement
 import com.akuleshov7.ktoml.TomlInputConfig
 import com.akuleshov7.ktoml.annotations.InternalKtomlApi
 import com.akuleshov7.ktoml.tree.nodes.TomlArrayOfTablesElement
-import com.akuleshov7.ktoml.tree.nodes.TomlFile
 import com.akuleshov7.ktoml.tree.nodes.TomlKeyValue
-import com.akuleshov7.ktoml.tree.nodes.TomlNode
 import com.akuleshov7.ktoml.tree.nodes.TomlTable
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.StructureKind
 import kotlinx.serialization.encoding.CompositeDecoder
 import kotlinx.serialization.modules.SerializersModule
 
@@ -33,7 +32,6 @@ public class TomlArrayOfTablesDecoder internal constructor(
 ) : TomlAbstractDecoder(), TomlDecoder {
     private var nextElementIndex = 0
     private val list = rootNode.children as List<TomlArrayOfTablesElement>
-    private lateinit var currentElementDecoder: TomlMainDecoder
 
     public constructor(
         rootNode: TomlTable,
@@ -51,16 +49,6 @@ public class TomlArrayOfTablesDecoder internal constructor(
             return CompositeDecoder.DECODE_DONE
         }
 
-        val rootNode: TomlNode = TomlFile()
-        rootNode.children.addAll(list[nextElementIndex].children)
-        currentElementDecoder = TomlMainDecoder(
-            rootNode = rootNode,
-            config = config,
-            serializersModule = serializersModule,
-            toml = toml,
-            exposedRootNode = list[nextElementIndex],
-        )
-
         return nextElementIndex++
     }
 
@@ -68,7 +56,12 @@ public class TomlArrayOfTablesDecoder internal constructor(
         if (nextElementIndex == 0) {
             super<TomlAbstractDecoder>.decodeSerializableValue(deserializer)
         } else {
-            currentElementDecoder.decodeSerializableValue(deserializer)
+            val element = list[nextElementIndex - 1]
+            val file = TomlElement(element).asFileNode()
+            when (deserializer.descriptor.kind) {
+                StructureKind.MAP -> TomlMapDecoder.decode(deserializer, file, config, toml, element)
+                else -> TomlMainDecoder.decode(deserializer, file, config, toml, element)
+            }
         }
 
     override fun decodeTomlElement(): TomlElement = if (nextElementIndex == 0) {

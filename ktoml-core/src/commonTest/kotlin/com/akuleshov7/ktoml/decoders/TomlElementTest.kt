@@ -6,10 +6,14 @@ import com.akuleshov7.ktoml.TomlElement
 import com.akuleshov7.ktoml.TomlElementKind
 import com.akuleshov7.ktoml.TomlInputConfig
 import com.akuleshov7.ktoml.annotations.ExperimentalKtomlApi
+import com.akuleshov7.ktoml.annotations.InternalKtomlApi
 import com.akuleshov7.ktoml.decodeFromTomlElement
+import com.akuleshov7.ktoml.decodeFromTomlNode
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -187,6 +191,10 @@ class TomlElementTest {
         override fun serialize(encoder: Encoder, value: TomlElementKind): Nothing = error("Decode-only test serializer")
     }
 
+    private object MapElementKindSerializer : KSerializer<TomlElementKind> by ElementKindSerializer {
+        override val descriptor: SerialDescriptor = MapSerializer(String.serializer(), Int.serializer()).descriptor
+    }
+
     @Serializable
     private data class RetainedValue(@Serializable(with = RetainedElementSerializer::class) val value: TomlElement)
 
@@ -205,6 +213,48 @@ class TomlElementTest {
             assertEquals(kind, retained.kind)
             assertEquals(kind, Toml.decodeFromTomlElement(ElementKindSerializer, retained))
         }
+    }
+
+    @Test
+    fun preservesRetainedArrayKindForMapSerializer() {
+        val ordinaryArray = Toml.decodeFromString(RetainedValue.serializer(), "value = [1, 2]").value
+        val tableArray = Toml.parseToTomlElement("[[items]]\nx = 1").tables().getValue("items")
+
+        for (array in listOf(ordinaryArray, tableArray)) {
+            assertEquals(TomlElementKind.ARRAY, Toml.decodeFromTomlElement(MapElementKindSerializer, array))
+        }
+    }
+
+    @Test
+    fun decodesArrayOfTablesAsListOfMaps() {
+        val source = """
+            [[items]]
+            x = 1
+            y = 2
+
+            [[items]]
+            z = 3
+
+            [[items]]
+        """.trimIndent()
+        val array = Toml.parseToTomlElement(source).tables().getValue("items")
+
+        assertEquals(
+            listOf(mapOf("x" to 1, "y" to 2), mapOf("z" to 3), emptyMap()),
+            Toml.decodeFromTomlElement<List<Map<String, Int>>>(array),
+        )
+    }
+
+    @OptIn(InternalKtomlApi::class)
+    @Test
+    fun decodedTablesCanBeLookedUpByFullPath() {
+        val file = Toml.tomlParser.parseString("[a]\nhost = \"first\"\n[b.a]\nhost = \"second\"")
+        val byPath = file.getRealTomlTables().associate {
+            it.fullTableKey.toString() to Toml.decodeFromTomlNode<Known>(it)
+        }
+
+        assertEquals(Known("first"), byPath.getValue("a"))
+        assertEquals(Known("second"), byPath.getValue("b.a"))
     }
 
     @Serializable
