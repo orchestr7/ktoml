@@ -56,13 +56,18 @@ class IoStreamsTest {
     }
 
     @Test
-    fun leaveSinkOpen() {
+    fun leaveSinkOpenAndUnflushed() {
         val rawSink = TrackingRawSink()
         val sink = rawSink.buffered()
 
         Toml.encodeToSink(Document("ktoml", Nested(2)), sink)
 
         assertFalse(rawSink.closed)
+        assertEquals(0, rawSink.flushCalls)
+
+        sink.flush()
+        assertEquals(1, rawSink.flushCalls)
+
         sink.close()
         assertTrue(rawSink.closed)
     }
@@ -89,6 +94,9 @@ class IoStreamsTest {
     }
 
     private class TrackingRawSink : RawSink {
+        var flushCalls: Int = 0
+            private set
+
         var closed: Boolean = false
             private set
 
@@ -96,7 +104,9 @@ class IoStreamsTest {
             source.skip(byteCount)
         }
 
-        override fun flush(): Unit = Unit
+        override fun flush() {
+            flushCalls++
+        }
 
         override fun close() {
             closed = true

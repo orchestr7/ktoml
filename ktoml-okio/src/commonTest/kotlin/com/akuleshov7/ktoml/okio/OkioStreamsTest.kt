@@ -62,7 +62,7 @@ class OkioStreamsTest {
     }
 
     @Test
-    fun leaveSinkOpen() {
+    fun leaveSinkOpenAndUnflushed() {
         val upstream = Buffer()
         val trackingSink = TrackingSink(upstream)
         val sink = trackingSink.buffer()
@@ -70,6 +70,11 @@ class OkioStreamsTest {
         Toml.encodeToBufferedSink(Document("ktoml", Nested(2)), sink)
 
         assertFalse(trackingSink.closed)
+        assertEquals(0, trackingSink.flushCalls)
+
+        sink.flush()
+        assertEquals(1, trackingSink.flushCalls)
+
         sink.close()
         assertTrue(trackingSink.closed)
     }
@@ -84,12 +89,18 @@ class OkioStreamsTest {
     private data class Nested(val count: Int)
 
     private class TrackingSink(private val delegate: Sink) : Sink {
+        var flushCalls: Int = 0
+            private set
+
         var closed: Boolean = false
             private set
 
         override fun write(source: Buffer, byteCount: Long): Unit = delegate.write(source, byteCount)
 
-        override fun flush(): Unit = delegate.flush()
+        override fun flush() {
+            flushCalls++
+            delegate.flush()
+        }
 
         override fun timeout(): Timeout = delegate.timeout()
 
