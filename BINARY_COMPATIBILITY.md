@@ -1,5 +1,14 @@
 # API and binary compatibility
 
+## Kotlin 2.5 migration
+
+Kotlin 2.5 rejects the deprecated `macosX64` target. All published ktoml modules therefore stop
+producing Native artifacts for Intel Macs. Native macOS builds use `macosArm64` for Apple Silicon.
+Use the JVM artifacts on Intel Macs, or a previous release that still publishes the `macosX64`
+Native variant. The `iosX64` simulator target remains available.
+
+The `ktoml-core` WASI target now uses Wasmtime instead of the deprecated Node.js environment.
+
 ## Integration and migration
 
 This TOML 1.1 integration retains the `com.akuleshov7` Maven group and Kotlin packages. It includes

@@ -33,16 +33,14 @@ kotlin {
     mingwX64()
     linuxX64()
     linuxArm64()
-    macosX64()
     macosArm64()
     iosX64()
     iosArm64()
     iosSimulatorArm64()
     @OptIn(ExperimentalWasmDsl::class)
     wasmWasi {
-        nodejs()
+        wasmtime()
     }
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
         nodejs()
@@ -125,7 +123,7 @@ tasks.withType<KotlinJsTest> {
             this.name.contains("wasmJsNodeTest") ||
             this.name.contains("wasmJsD8Test") ||
             this.name.contains("wasmWasiBrowserTest") ||
-            this.name.contains("wasmWasiNodeTest")
+            this.name.contains("wasmWasiWasmtimeTest")
     ) {
         this.enabled = false
     }
