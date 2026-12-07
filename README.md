@@ -32,8 +32,7 @@ However, to reduce the scope, ktoml now supports only the following platforms:
 - jvm
 - mingwx64
 - linuxx64
-- macosx64
-- macosArm64 (M1)
+- macosArm64 (Apple Silicon)
 - ios
 - iosSimulatorArm64
 - js (obviously only for ktoml-core). Note, that `js(LEGACY)` is [not supported](https://github.com/Kotlin/kotlinx.serialization/issues/1448)
@@ -42,7 +41,12 @@ However, to reduce the scope, ktoml now supports only the following platforms:
 
 Other platforms could be added later on the demand (just create a corresponding issue) or easily built by users on their machines.
 
-:globe_with_meridians: ktoml is built with Kotlin 2.4.21.
+:globe_with_meridians: ktoml is built with Kotlin 2.5.0.
+
+Kotlin 2.5 no longer supports compiling the `macosX64` target, so ktoml no longer publishes
+Native artifacts for Intel Macs. Native macOS builds target Apple Silicon through `macosArm64`.
+The JVM artifacts still work on Intel Macs, and the `iosX64` simulator target remains available.
+WASI builds use Wasmtime instead of Node.js.
 
 ## TOML support
 
