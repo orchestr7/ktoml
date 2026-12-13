@@ -5,6 +5,7 @@ import com.akuleshov7.ktoml.TomlDecoder
 import com.akuleshov7.ktoml.TomlElement
 import com.akuleshov7.ktoml.TomlInputConfig
 import com.akuleshov7.ktoml.annotations.InternalKtomlApi
+import com.akuleshov7.ktoml.exceptions.IllegalTypeException
 import com.akuleshov7.ktoml.tree.nodes.TomlFile
 import com.akuleshov7.ktoml.tree.nodes.TomlKeyValue
 import com.akuleshov7.ktoml.tree.nodes.TomlKeyValueArray
@@ -122,19 +123,78 @@ public class TomlArrayDecoder internal constructor(
     override fun decodeKeyValue(): TomlKeyValue = throw NotImplementedError("Method `decodeKeyValue`" +
             " should never be called for TomlArrayDecoder, because it is a more complex structure")
 
-    override fun decodeString(): String = currentElementDecoder.decodeString()
-    override fun decodeInt(): Int = currentElementDecoder.decodeInt()
-    override fun decodeLong(): Long = currentElementDecoder.decodeLong()
-    override fun decodeShort(): Short = currentElementDecoder.decodeShort()
-    override fun decodeByte(): Byte = currentElementDecoder.decodeByte()
-    override fun decodeDouble(): Double = currentElementDecoder.decodeDouble()
-    override fun decodeFloat(): Float = currentElementDecoder.decodeFloat()
-    override fun decodeBoolean(): Boolean = currentElementDecoder.decodeBoolean()
-    override fun decodeChar(): Char = currentElementDecoder.decodeChar()
-    override fun decodeEnum(enumDescriptor: SerialDescriptor): Int = currentElementDecoder.decodeEnum(enumDescriptor)
+    /**
+     * When the current array element is itself an array (e.g. `[1, [2]]`) but the deserializer expects a
+     * scalar for this position, decoding would delegate to a nested [TomlArrayDecoder] whose state was never
+     * initialized, surfacing as a confusing internal `UninitializedPropertyAccessException`. Fail fast here
+     * with a clear type error instead. Nested arrays decoded into nested collections (e.g. `List<List<...>>`)
+     * are handled through [beginStructure] and never reach this check.
+     */
+    private fun checkCurrentElementIsNotArray() {
+        if (currentPrimitiveElementOfArray is TomlArray) {
+            throw IllegalTypeException(
+                "Expected a single value in the array <${rootNode.key.last()}>, but found a nested array " +
+                        "<${currentPrimitiveElementOfArray.content}>. To decode nested arrays use a nested " +
+                        "collection type such as List<List<...>>.",
+                rootNode.lineNo,
+            )
+        }
+    }
+
+    override fun decodeString(): String {
+        checkCurrentElementIsNotArray()
+        return currentElementDecoder.decodeString()
+    }
+
+    override fun decodeInt(): Int {
+        checkCurrentElementIsNotArray()
+        return currentElementDecoder.decodeInt()
+    }
+
+    override fun decodeLong(): Long {
+        checkCurrentElementIsNotArray()
+        return currentElementDecoder.decodeLong()
+    }
+
+    override fun decodeShort(): Short {
+        checkCurrentElementIsNotArray()
+        return currentElementDecoder.decodeShort()
+    }
+
+    override fun decodeByte(): Byte {
+        checkCurrentElementIsNotArray()
+        return currentElementDecoder.decodeByte()
+    }
+
+    override fun decodeDouble(): Double {
+        checkCurrentElementIsNotArray()
+        return currentElementDecoder.decodeDouble()
+    }
+
+    override fun decodeFloat(): Float {
+        checkCurrentElementIsNotArray()
+        return currentElementDecoder.decodeFloat()
+    }
+
+    override fun decodeBoolean(): Boolean {
+        checkCurrentElementIsNotArray()
+        return currentElementDecoder.decodeBoolean()
+    }
+
+    override fun decodeChar(): Char {
+        checkCurrentElementIsNotArray()
+        return currentElementDecoder.decodeChar()
+    }
+
+    override fun decodeEnum(enumDescriptor: SerialDescriptor): Int {
+        checkCurrentElementIsNotArray()
+        return currentElementDecoder.decodeEnum(enumDescriptor)
+    }
+
     override fun <T> decodeSerializableValue(deserializer: DeserializationStrategy<T>): T = if (
         deserializer.isDateTime() || deserializer.isUnsigned()
     ) {
+        checkCurrentElementIsNotArray()
         currentElementDecoder.decodeSerializableValue(deserializer)
     } else {
         super<TomlAbstractDecoder>.decodeSerializableValue(deserializer)
