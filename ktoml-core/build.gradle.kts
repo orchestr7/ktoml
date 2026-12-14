@@ -2,7 +2,6 @@ import com.akuleshov7.buildutils.configureSigning
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
-import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest
 
 plugins {
     kotlin("multiplatform")
@@ -104,8 +103,8 @@ kotlin {
         val jvmTest by getting {
             dependencies {
                 implementation(kotlin("test-junit5"))
-                implementation("org.junit.jupiter:junit-jupiter-engine:6.1.3")
-                implementation("org.junit.jupiter:junit-jupiter-params:5.14.5")
+                implementation("org.junit.jupiter:junit-jupiter-engine:${Versions.JUNIT}")
+                implementation("org.junit.jupiter:junit-jupiter-params:${Versions.JUNIT}")
                 implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:${Versions.SERIALIZATION}")
             }
         }
@@ -113,10 +112,6 @@ kotlin {
 }
 
 configureSigning()
-
-tasks.withType<KotlinJvmTest> {
-    useJUnitPlatform()
-}
 
 // it is too time-consuming to support those tests
 tasks.withType<KotlinJsTest> {
