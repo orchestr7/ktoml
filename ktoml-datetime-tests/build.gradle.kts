@@ -1,5 +1,4 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest
 
 /*
  * Test-only module (NOT published). It verifies the opt-in path: when a consumer adds kotlinx-datetime,
@@ -44,12 +43,8 @@ kotlin {
         val jvmTest by getting {
             dependencies {
                 implementation(kotlin("test-junit5"))
-                implementation("org.junit.jupiter:junit-jupiter-engine:5.14.5")
+                implementation("org.junit.jupiter:junit-jupiter-engine:${Versions.JUNIT}")
             }
         }
     }
-}
-
-tasks.withType<KotlinJvmTest> {
-    useJUnitPlatform()
 }

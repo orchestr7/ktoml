@@ -6,7 +6,7 @@
 
 object Versions {
     const val KOTLIN = "2.4.21"
-    const val JUNIT = "5.7.1"
+    const val JUNIT = "6.1.3"
     const val KOTLINX_IO = "0.9.3"
     const val OKIO = "3.18.2"
     const val SERIALIZATION = "1.13.0"
