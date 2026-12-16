@@ -180,6 +180,13 @@ public data class TomlInputConfig(
  * @property ignoreNullValues Whether to ignore null values
  * @property ignoreDefaultValues Whether to ignore default values
  * @property explicitTables Whether to explicitly define parent tables
+ * @property allowNullValues Whether a `null` literal may be written. TOML has no null value. Null class properties
+ *   are omitted when [ignoreNullValues] is enabled, but a null array element or map value cannot be omitted without
+ *   changing the data. When this option is `false` (as in [compliant]), encoding such a value, or a null property
+ *   while [ignoreNullValues] is disabled, throws a
+ *   [TomlEncodingException][com.akuleshov7.ktoml.exceptions.TomlEncodingException] instead of producing invalid
+ *   TOML. The default `true` keeps writing ktoml's non-standard `null` literal, which [TomlInputConfig] accepts
+ *   unless its `allowNullValues` is disabled.
  */
 public data class TomlOutputConfig(
     public val indentation: TomlIndentation = TomlIndentation.FOUR_SPACES,
@@ -187,10 +194,58 @@ public data class TomlOutputConfig(
     public val ignoreNullValues: Boolean = true,
     public val ignoreDefaultValues: Boolean = false,
     public val explicitTables: Boolean = false,
+    @property:ExperimentalKtomlApi
+    public val allowNullValues: Boolean = true,
 ) {
+    /**
+     * Retains the constructor and default-argument bridge used by upstream 0.7.1 binaries.
+     */
+    @Deprecated("Binary compatibility bridge for ktoml 0.7.1", level = DeprecationLevel.HIDDEN)
+    public constructor(
+        indentation: TomlIndentation = TomlIndentation.FOUR_SPACES,
+        allowEscapedQuotesInLiteralStrings: Boolean = true,
+        ignoreNullValues: Boolean = true,
+        ignoreDefaultValues: Boolean = false,
+        explicitTables: Boolean = false,
+    ) : this(
+        indentation,
+        allowEscapedQuotesInLiteralStrings,
+        ignoreNullValues,
+        ignoreDefaultValues,
+        explicitTables,
+        allowNullValues = true,
+    )
+
+    /**
+     * Retains upstream 0.7.1 copy signatures while preserving this config's null policy.
+     *
+     * @param indentation The number of spaces in the indents for the serialization
+     * @param allowEscapedQuotesInLiteralStrings Whether to allow/prohibit escaping of single quotes in literal strings
+     * @param ignoreNullValues Whether to ignore null values
+     * @param ignoreDefaultValues Whether to ignore default values
+     * @param explicitTables Whether to explicitly define parent tables
+     * @return A config with the requested values and the original [allowNullValues] policy
+     */
+    @Deprecated("Binary compatibility bridge for ktoml 0.7.1", level = DeprecationLevel.HIDDEN)
+    public fun copy(
+        indentation: TomlIndentation = this.indentation,
+        allowEscapedQuotesInLiteralStrings: Boolean = this.allowEscapedQuotesInLiteralStrings,
+        ignoreNullValues: Boolean = this.ignoreNullValues,
+        ignoreDefaultValues: Boolean = this.ignoreDefaultValues,
+        explicitTables: Boolean = this.explicitTables,
+    ): TomlOutputConfig = TomlOutputConfig(
+        indentation,
+        allowEscapedQuotesInLiteralStrings,
+        ignoreNullValues,
+        ignoreDefaultValues,
+        explicitTables,
+        allowNullValues = this.allowNullValues,
+    )
+
     public companion object {
         /**
-         * Creates a config populated with values compliant with the TOML spec.
+         * Creates a config populated with values compliant with the TOML spec. Null class properties are
+         * omitted; a null list element or map value has no TOML representation and fails encoding.
          *
          * @param indentation The number of spaces in the indents for the serialization
          * @param ignoreDefaultValues Whether to ignore default values
@@ -207,7 +262,8 @@ public data class TomlOutputConfig(
                 allowEscapedQuotesInLiteralStrings = false,
                 ignoreNullValues = true,
                 ignoreDefaultValues,
-                explicitTables
+                explicitTables,
+                allowNullValues = false,
             )
     }
 }
