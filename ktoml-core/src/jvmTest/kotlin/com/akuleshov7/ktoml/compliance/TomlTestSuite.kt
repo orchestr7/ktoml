@@ -152,10 +152,9 @@ class TomlTestSuite {
      * `ED A0 80`) throw instead of being silently replaced with U+FFFD. This is what lets the suite
      * reject toml-test's `invalid/encoding` cases.
      *
-     * This is the *suite's* input boundary, not ktoml behaviour. ktoml-core decodes an
-     * already-decoded [String] (no bytes to validate), and ktoml-file/ktoml-source follow okio's
-     * lenient UTF-8 reading by design (a real app shouldn't fail on a stray byte). Strict UTF-8 is a
-     * standard stdlib flag, applied here only for compliance testing.
+     * ktoml-core parses an already-decoded [String], so there are no bytes for it to validate here.
+     * The byte-based readers in ktoml-okio, ktoml-kotlinx-io, ktoml-source and ktoml-file apply the
+     * same strict decoding line by line; their tests run these fixtures through those readers.
      */
     private fun readTomlStrictUtf8(tomlFile: File): String =
         tomlFile.readBytes().decodeToString(throwOnInvalidSequence = true)

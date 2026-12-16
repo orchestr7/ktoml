@@ -184,6 +184,9 @@ The adapters neither close nor flush handles. Open files through the `FileSystem
 application already uses, and manage those handles with `use`. `ktoml-file` remains an Okio-backed compatibility
 convenience; it is not duplicated for kotlinx-io.
 
+All byte-based readers, including the deprecated `ktoml-source` and `ktoml-file` APIs, decode input as strict UTF-8.
+Malformed bytes are rejected with a `TomlDecodingException` that names the line, instead of being replaced with U+FFFD.
+
 :heavy_exclamation_mark: don't forget to add the serialization plugin `kotlin("plugin.serialization")` to your project.
 Otherwise, `@Serialization` annotation won't work properly.
 

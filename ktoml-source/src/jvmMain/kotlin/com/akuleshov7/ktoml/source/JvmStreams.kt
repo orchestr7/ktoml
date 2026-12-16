@@ -5,8 +5,12 @@
 package com.akuleshov7.ktoml.source
 
 import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.okio.decodeFromBufferedSource
+import com.akuleshov7.ktoml.okio.partiallyDecodeFromBufferedSource
 
+import okio.buffer
 import okio.source
+import okio.use
 
 import java.io.InputStream
 
@@ -15,6 +19,7 @@ import kotlinx.serialization.serializer
 
 /**
  * Deserializes TOML from [stream] using UTF-8 encoding to a value of type [T] using [deserializer].
+ * Malformed UTF-8 is rejected with a [com.akuleshov7.ktoml.exceptions.TomlDecodingException].
  *
  * @param deserializer
  * @param stream
@@ -23,9 +28,7 @@ import kotlinx.serialization.serializer
 public fun <T> Toml.decodeFromStream(
     deserializer: DeserializationStrategy<T>,
     stream: InputStream
-): T = stream.source().useLines {
-    decodeFromString(deserializer, it)
-}
+): T = stream.source().buffer().use { decodeFromBufferedSource(deserializer, it) }
 
 /**
  * Deserializes the contents of given [stream] to the value of type [T] using UTF-8 encoding and
@@ -52,8 +55,8 @@ public fun <T> Toml.partiallyDecodeFromStream(
     deserializer: DeserializationStrategy<T>,
     stream: InputStream,
     tomlTableName: String
-): T = stream.source().useLines {
-    partiallyDecodeFromLines(deserializer, it, tomlTableName)
+): T = stream.source().buffer().use {
+    partiallyDecodeFromBufferedSource(deserializer, it, tomlTableName)
 }
 
 /**
