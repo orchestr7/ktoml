@@ -42,6 +42,15 @@ public class TomlMainDecoder internal constructor(
     final override val toml: Toml,
     private val exposedRootNode: TomlNode = rootNode,
 ) : TomlAbstractDecoder(), TomlDecoder {
+    // Properties returned by decodeElementIndex for the class currently being decoded
+    private var decodedProperties: BooleanArray? = null
+
+    // Next property to check for an omitted nullable value once the input has been consumed
+    private var nextOmittedPropertyCandidate = 0
+
+    // The property returned by the latest decodeElementIndex call is absent from the input and is decoded as null
+    private var omittedNullProperty: String? = null
+
     public constructor(
         rootNode: TomlNode,
         config: TomlInputConfig,
@@ -57,11 +66,13 @@ public class TomlMainDecoder internal constructor(
 
     override fun decodeValue(): Any = decodeKeyValue().value.content
 
-    override fun decodeTomlElement(): TomlElement = TomlElement(
-        if (elementIndex == 0) exposedRootNode else getCurrentNode()
-    )
+    override fun decodeTomlElement(): TomlElement {
+        rejectOmittedNullPropertyRead()
+        return TomlElement(if (elementIndex == 0) exposedRootNode else getCurrentNode())
+    }
 
     override fun decodeNotNullMark(): Boolean {
+        omittedNullProperty?.let { return false }
         // we have a special node type in the tree to check nullability (TomlNull). It is one of the implementations of TomlValue
         return when (val node = if (elementIndex == 0) exposedRootNode else getCurrentNode()) {
             is TomlKeyValuePrimitive -> node.value !is TomlNull
@@ -108,6 +119,7 @@ public class TomlMainDecoder internal constructor(
      *
      */
     override fun decodeKeyValue(): TomlKeyValue {
+        rejectOmittedNullPropertyRead()
         // this is a very important workaround for people who plan to write their own CUSTOM serializers
         if (rootNode is TomlFile) {
             rootNode = getFirstChild(rootNode)
@@ -133,6 +145,54 @@ public class TomlMainDecoder internal constructor(
     }
 
     override fun decodeElementIndex(descriptor: SerialDescriptor): Int {
+        omittedNullProperty = null
+        val index = decodePresentElementIndex(descriptor)
+        if (index == CompositeDecoder.DECODE_DONE) {
+            return nextOmittedNullProperty(descriptor)
+        }
+        if (index >= 0 && descriptor.kind == StructureKind.CLASS) {
+            decodedProperties(descriptor)[index] = true
+        }
+        return index
+    }
+
+    private fun decodedProperties(descriptor: SerialDescriptor): BooleanArray =
+        decodedProperties ?: BooleanArray(descriptor.elementsCount).also { decodedProperties = it }
+
+    /**
+     * TOML has no null value, so a nullable property without a default value is represented by omission (this is also
+     * what the encoder produces with `ignoreNullValues`). After all input entries were consumed, report every such
+     * property that was not present, so that [decodeNotNullMark] can decode it as `null`.
+     */
+    private fun nextOmittedNullProperty(descriptor: SerialDescriptor): Int {
+        if (descriptor.kind != StructureKind.CLASS || !config.decodesOmittedNullsAsNull()) {
+            return CompositeDecoder.DECODE_DONE
+        }
+        val decoded = decodedProperties(descriptor)
+        while (nextOmittedPropertyCandidate < descriptor.elementsCount) {
+            val index = nextOmittedPropertyCandidate++
+            if (!decoded[index] && descriptor.isOmittedNullable(index)) {
+                omittedNullProperty = descriptor.getElementName(index)
+                return index
+            }
+        }
+        return CompositeDecoder.DECODE_DONE
+    }
+
+    /**
+     * An omitted nullable property has no node to read. Serializers that check [decodeNotNullMark] receive `null`;
+     * a custom serializer that reads a value anyway gets the same error as for any other missing property.
+     */
+    private fun rejectOmittedNullPropertyRead() {
+        omittedNullProperty?.let {
+            throw MissingRequiredPropertyException(
+                "Missing property <$it> in the input. It is nullable and was decoded as null, " +
+                        "but its serializer tried to read a value instead of checking for null."
+            )
+        }
+    }
+
+    private fun decodePresentElementIndex(descriptor: SerialDescriptor): Int {
         if (isDecodingDone()) {
             return CompositeDecoder.DECODE_DONE
         }
@@ -236,10 +296,11 @@ public class TomlMainDecoder internal constructor(
 
         val missingPropertyNames = descriptor.elementNames.toSet() - propertyNames.toSet()
 
-        missingPropertyNames.forEach {
-            val index = descriptor.getElementIndex(it)
+        missingPropertyNames.forEach { name ->
+            val index = descriptor.getElementIndex(name)
+            val isOmittedNull = config.decodesOmittedNullsAsNull() && descriptor.isOmittedNullable(index)
 
-            if (!descriptor.isElementOptional(index) || config.ignoreDefaultValues) {
+            if ((!descriptor.isElementOptional(index) && !isOmittedNull) || config.ignoreDefaultValues) {
                 throw MissingRequiredPropertyException(
                     "Invalid number of key-value arguments provided in the input for deserialization. Missing required property " +
                             "<${descriptor.getElementName(index)}> from class <${descriptor.serialName}> in the input. " +
@@ -252,14 +313,17 @@ public class TomlMainDecoder internal constructor(
     /**
      * A hack that comes from a compiler plugin to process Inline (value) classes
      */
-    override fun decodeInline(descriptor: SerialDescriptor): Decoder =
-        iterateOverTomlStructure(descriptor, true)
+    override fun decodeInline(descriptor: SerialDescriptor): Decoder {
+        rejectOmittedNullPropertyRead()
+        return iterateOverTomlStructure(descriptor, true)
+    }
 
     /**
      * this method does all the iteration logic for processing code structures and collections
      * treat it as an !entry point! and the orchestrator of the decoding
      */
     override fun beginStructure(descriptor: SerialDescriptor): CompositeDecoder {
+        rejectOmittedNullPropertyRead()
         if (elementIndex == 0 && exposedRootNode is TomlKeyValuePrimitive) {
             rejectPrimitiveStructure(exposedRootNode, descriptor)
         }
@@ -408,6 +472,15 @@ public class TomlMainDecoder internal constructor(
         }
 
     public companion object {
+        private fun TomlInputConfig.decodesOmittedNullsAsNull() = !explicitNulls && !ignoreDefaultValues
+
+        /**
+         * A property that is nullable and has no default value (or is marked with `@Required`, which formats cannot
+         * distinguish from having no default value).
+         */
+        private fun SerialDescriptor.isOmittedNullable(index: Int) =
+            !isElementOptional(index) && getElementDescriptor(index).isNullable
+
         /**
          * @param deserializer - deserializer provided by Kotlin compiler
          * @param rootNode - root node for decoding (created after parsing)
