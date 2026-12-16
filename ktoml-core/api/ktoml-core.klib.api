@@ -768,9 +768,12 @@ final class com.akuleshov7.ktoml/TomlInputConfig { // com.akuleshov7.ktoml/TomlI
 
 final class com.akuleshov7.ktoml/TomlOutputConfig { // com.akuleshov7.ktoml/TomlOutputConfig|null[0]
     constructor <init>(com.akuleshov7.ktoml/TomlIndentation = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.akuleshov7.ktoml/TomlOutputConfig.<init>|<init>(com.akuleshov7.ktoml.TomlIndentation;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    constructor <init>(com.akuleshov7.ktoml/TomlIndentation = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.akuleshov7.ktoml/TomlOutputConfig.<init>|<init>(com.akuleshov7.ktoml.TomlIndentation;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
 
     final val allowEscapedQuotesInLiteralStrings // com.akuleshov7.ktoml/TomlOutputConfig.allowEscapedQuotesInLiteralStrings|{}allowEscapedQuotesInLiteralStrings[0]
         final fun <get-allowEscapedQuotesInLiteralStrings>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfig.allowEscapedQuotesInLiteralStrings.<get-allowEscapedQuotesInLiteralStrings>|<get-allowEscapedQuotesInLiteralStrings>(){}[0]
+    final val allowNullValues // com.akuleshov7.ktoml/TomlOutputConfig.allowNullValues|{}allowNullValues[0]
+        final fun <get-allowNullValues>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfig.allowNullValues.<get-allowNullValues>|<get-allowNullValues>(){}[0]
     final val explicitTables // com.akuleshov7.ktoml/TomlOutputConfig.explicitTables|{}explicitTables[0]
         final fun <get-explicitTables>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfig.explicitTables.<get-explicitTables>|<get-explicitTables>(){}[0]
     final val ignoreDefaultValues // com.akuleshov7.ktoml/TomlOutputConfig.ignoreDefaultValues|{}ignoreDefaultValues[0]
@@ -785,7 +788,9 @@ final class com.akuleshov7.ktoml/TomlOutputConfig { // com.akuleshov7.ktoml/Toml
     final fun component3(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfig.component3|component3(){}[0]
     final fun component4(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfig.component4|component4(){}[0]
     final fun component5(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfig.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfig.component6|component6(){}[0]
     final fun copy(com.akuleshov7.ktoml/TomlIndentation = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): com.akuleshov7.ktoml/TomlOutputConfig // com.akuleshov7.ktoml/TomlOutputConfig.copy|copy(com.akuleshov7.ktoml.TomlIndentation;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun copy(com.akuleshov7.ktoml/TomlIndentation = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): com.akuleshov7.ktoml/TomlOutputConfig // com.akuleshov7.ktoml/TomlOutputConfig.copy|copy(com.akuleshov7.ktoml.TomlIndentation;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfig.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.akuleshov7.ktoml/TomlOutputConfig.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.akuleshov7.ktoml/TomlOutputConfig.toString|toString(){}[0]
