@@ -41,14 +41,17 @@ jobs:
           key: ${{ runner.os }}-gradle-konan
           restore-keys: |
             ${{ runner.os }}-gradle-konan
-      - name: Gradle build with remote cache
+      - name: Verify API and build with remote cache
         uses: burrunan/gradle-cache-action@v3
         with:
           arguments: |
+            apiCheck
             build
             -x detekt
           properties: |
             org.gradle.caching=true
+            apiStrictKlibValidation=true
+            kotlin.native.enableKlibsCrossCompilation=true
           gradle-version: wrapper
           # additional files to calculate key for dependency cache
           gradle-dependencies-cache-key: |
