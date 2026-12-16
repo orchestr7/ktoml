@@ -64,8 +64,8 @@ class ArrayOfTablesDecoderTest {
         // If you're concerned about a trailing \n in the string, don't worry — it's correct according to the TOML specification.
         // In raw strings, the first newline is trimmed, and all subsequent whitespace is preserved.
         assertEquals(
-            MyToml(listOf(Snippet("test", listOf("/a#", "/b#", "/c#"), "    Lorem ipsum dolor sit amet\n"),
-                Snippet("test2", listOf("/c#"), "    Lorem ipsum dolor sit amet\n"))),
+            MyToml(listOf(Snippet("test", listOf("/a#", "/b#", "/c#"), "    Lorem ipsum dolor sit amet\n  "),
+                Snippet("test2", listOf("/c#"), "    Lorem ipsum dolor sit amet\n  "))),
             Toml.decodeFromString<MyToml>(toml)
         )
     }

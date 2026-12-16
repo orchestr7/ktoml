@@ -5,6 +5,7 @@ import com.akuleshov7.ktoml.TomlInputConfig
 import com.akuleshov7.ktoml.decoders.structures.NestedArrayOfStrings
 import com.akuleshov7.ktoml.decoders.structures.SimpleStringArray
 import com.akuleshov7.ktoml.exceptions.ParseException
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,6 +53,24 @@ class ArrayOfStringsDecoderTest {
         )
     }
 
+    @Serializable
+    private data class Text(val a: String)
+
+    @Test
+    fun preservesSpacesBeforeClosingMultilineQuotes() {
+        val expected = "    # should not be treated as comment\n    random quote ' is here\n    "
+        for (quotes in listOf(tripleSingleQuotes, tripleQuotes)) {
+            val value = """
+                $quotes
+                    # should not be treated as comment
+                    random quote ' is here
+                    $quotes
+            """.trimIndent()
+            assertEquals(expected, Toml.decodeFromString<Text>("a = $value").a)
+            assertEquals(listOf(expected), Toml.decodeFromString<SimpleStringArray>("a = [$value]").a)
+        }
+    }
+
     @Test
     fun testIgnoreClosingSymbolInsideString() {
         var test = """
@@ -61,7 +80,7 @@ class ArrayOfStringsDecoderTest {
             ]
         """.trimIndent()
         assertEquals(
-            SimpleStringArray(listOf("        Index: [0]\n")),
+            SimpleStringArray(listOf("        Index: [0]\n    ")),
             Toml.decodeFromString(test),
         )
 
@@ -73,7 +92,7 @@ class ArrayOfStringsDecoderTest {
             ]
         """.trimIndent()
         assertEquals(
-            SimpleStringArray(listOf("        Index: [0]\n")),
+            SimpleStringArray(listOf("        Index: [0]\n    ")),
             Toml.decodeFromString(test),
         )
 
