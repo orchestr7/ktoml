@@ -76,13 +76,15 @@ public class TomlInlineTable internal constructor(
         valueRoot.insertTableToTree(tomlTable, insertionType = TableInsertionType.INLINE_TABLE)
 
         // FixMe: this code duplication can be unified with the logic in TomlParser
+        // The expansion never mutates or reparents this inline table's own nodes: retained values
+        // (e.g. inline tables inside arrays) are expanded again on every decode.
         tomlKeyValues.forEach { keyValue ->
             when {
                 keyValue is TomlKeyValue && keyValue.key.isDotted -> {
                     // in case parser has faced dot-separated complex key (a.b.c) it should create proper table [a.b],
                     // because table is the same as dotted key. Dotted keys inside an inline table live
                     // in the inline table's own section, so the table's own depth is the container.
-                    val newTableSection = keyValue.createTomlTableFromDottedKey(tomlTable)
+                    val newTableSection = keyValue.tableForDottedKey(tomlTable)
 
                     valueRoot
                         .insertTableToTree(
@@ -91,7 +93,7 @@ public class TomlInlineTable internal constructor(
                             containerDepth = tomlTable.tablesList.size,
                             validate = validate
                         )
-                        .appendChild(keyValue)
+                        .appendChild(keyValue.copyWithKey(keyValue.keyWithoutDottedPrefix()))
                 }
 
                 keyValue is TomlInlineTable -> valueRoot.insertTableToTree(
@@ -102,48 +104,57 @@ public class TomlInlineTable internal constructor(
                 )
 
                 keyValue is TomlArrayOfTablesElement -> {
-                    tomlTable.appendChild(keyValue)
-                    keyValue.expandInlineElementChildren(valueRoot, validate)
+                    val element = TomlArrayOfTablesElement(keyValue.lineNo, keyValue.comments, keyValue.inlineComment)
+                    tomlTable.appendChild(element)
+                    element.expandInlineElementChildren(keyValue.children, valueRoot, validate)
                 }
 
                 // otherwise, it should simply append the keyValue to the parent
-                else -> tomlTable.appendChild(keyValue)
+                else -> tomlTable.appendChild(keyValue.detachedCopy())
             }
         }
         return tomlTable
     }
 
     /**
-     * Expands dotted keys and nested inline values within one array-of-tables element.
-     * The temporary value tree preserves each prefix and the element that owns it.
+     * Fills this freshly created array-of-tables element from [source], expanding dotted keys and
+     * nested inline values. The temporary value tree preserves each prefix and the element that owns it.
      */
     private fun TomlArrayOfTablesElement.expandInlineElementChildren(
+        source: List<TomlNode>,
         tomlFileHead: TomlFile,
         validate: Boolean
     ) {
         val containerDepth = (parent as TomlTable).fullTableKey.keyParts.size
-        children.toList().forEach { child ->
+        // plain pairs come first, followed by the tables expanded from dotted keys and inline values
+        val (expandable, plain) = source.partition {
+            (it is TomlKeyValue && it.key.isDotted) || it is TomlInlineTable
+        }
+        plain.forEach { appendChild(it.detachedCopy()) }
+        expandable.forEach { child ->
             when {
-                child is TomlKeyValue && child.key.isDotted -> {
-                    children.remove(child)
+                child is TomlKeyValue && child.key.isDotted ->
                     tomlFileHead.insertTableToTree(
-                        child.createTomlTableFromDottedKey(this),
+                        child.tableForDottedKey(this),
                         insertionType = TableInsertionType.DOTTED_KEY,
                         containerDepth = containerDepth,
                         validate = validate
-                    ).appendChild(child)
-                }
-                child is TomlInlineTable -> {
-                    children.remove(child)
+                    ).appendChild(child.copyWithKey(child.keyWithoutDottedPrefix()))
+                child is TomlInlineTable ->
                     tomlFileHead.insertTableToTree(
                         child.returnTable(tomlFileHead, this, validate),
                         insertionType = TableInsertionType.INLINE_TABLE,
                         containerDepth = containerDepth,
                         validate = validate
                     )
-                }
             }
         }
+    }
+
+    private fun TomlNode.detachedCopy(): TomlNode = when (this) {
+        is TomlKeyValue -> copyWithKey()
+        is TomlStubEmptyNode -> TomlStubEmptyNode(lineNo)
+        else -> this
     }
 
     public override fun write(
