@@ -75,8 +75,10 @@ public final class com/akuleshov7/ktoml/TomlInputConfig {
 	public fun <init> ()V
 	public synthetic fun <init> (ZZZZZZ)V
 	public synthetic fun <init> (ZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun <init> (ZZZZZZZ)V
+	public synthetic fun <init> (ZZZZZZZ)V
 	public synthetic fun <init> (ZZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (ZZZZZZZZ)V
+	public synthetic fun <init> (ZZZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Z
 	public final fun component2 ()Z
 	public final fun component3 ()Z
@@ -84,16 +86,20 @@ public final class com/akuleshov7/ktoml/TomlInputConfig {
 	public final fun component5 ()Z
 	public final fun component6 ()Z
 	public final fun component7 ()Z
+	public final fun component8 ()Z
 	public final synthetic fun copy (ZZZZZZ)Lcom/akuleshov7/ktoml/TomlInputConfig;
-	public final fun copy (ZZZZZZZ)Lcom/akuleshov7/ktoml/TomlInputConfig;
+	public final synthetic fun copy (ZZZZZZZ)Lcom/akuleshov7/ktoml/TomlInputConfig;
+	public final fun copy (ZZZZZZZZ)Lcom/akuleshov7/ktoml/TomlInputConfig;
 	public static synthetic fun copy$default (Lcom/akuleshov7/ktoml/TomlInputConfig;ZZZZZZILjava/lang/Object;)Lcom/akuleshov7/ktoml/TomlInputConfig;
 	public static synthetic fun copy$default (Lcom/akuleshov7/ktoml/TomlInputConfig;ZZZZZZZILjava/lang/Object;)Lcom/akuleshov7/ktoml/TomlInputConfig;
+	public static synthetic fun copy$default (Lcom/akuleshov7/ktoml/TomlInputConfig;ZZZZZZZZILjava/lang/Object;)Lcom/akuleshov7/ktoml/TomlInputConfig;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAllowEmptyToml ()Z
 	public final fun getAllowEmptyValues ()Z
 	public final fun getAllowEscapedQuotesInLiteralStrings ()Z
 	public final fun getAllowNullValues ()Z
 	public final fun getAllowTableRedefinition ()Z
+	public final fun getExplicitNulls ()Z
 	public final fun getIgnoreDefaultValues ()Z
 	public final fun getIgnoreUnknownNames ()Z
 	public fun hashCode ()I
