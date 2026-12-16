@@ -33,29 +33,10 @@ internal interface TomlKeyValue {
      * @return the table that is parsed from a dotted key
      */
     fun createTomlTableFromDottedKey(parentNode: TomlNode): TomlTable {
-        // for a key: a.b.c it will be [a, b]
-        val syntheticTablePrefix = this.key.keyParts.dropLast(1)
-        // creating new key from the last dot-separated fragment. We reuse the original raw token
-        // (e.g. the quoted "google.com") instead of re-parsing key.last(), which would unquote and
-        // then wrongly re-split a quoted dot back into several tokens.
-        val realKeyWithoutDottedPrefix = TomlKey(listOf(key.keyParts.last()))
-        // updating current KeyValue with this key
-        this.key = realKeyWithoutDottedPrefix
-        // tables should contain fully qualified name, so we need to add parental name
-        val parentalPrefix = when (parentNode) {
-            is TomlTable -> parentNode.fullTableKey.keyParts
-            is TomlArrayOfTablesElement -> (parentNode.parent as TomlTable).fullTableKey.keyParts
-            else -> emptyList()
-        }
-        // and creating a new table that will be created from dotted key
-        return TomlTable(
-            TomlKey(parentalPrefix + syntheticTablePrefix),
-            lineNo,
-            type = TableType.PRIMITIVE,
-            comments,
-            inlineComment,
-            true
-        )
+        val table = tableForDottedKey(parentNode)
+        // updating current KeyValue with the last dot-separated fragment
+        this.key = keyWithoutDottedPrefix()
+        return table
     }
 
     fun isMultiline() = false

@@ -1,7 +1,9 @@
 package com.akuleshov7.ktoml.parsers
 
 import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.TomlElement
 import com.akuleshov7.ktoml.TomlInputConfig
+import com.akuleshov7.ktoml.decodeFromTomlElement
 import com.akuleshov7.ktoml.exceptions.ParseException
 import kotlinx.serialization.Serializable
 import kotlin.test.Test
@@ -111,5 +113,74 @@ class ReviewRegressionTest {
         for (value in listOf("\"a\\\"b\"", "\"\"\"a\"b,}\\\"c\"\"\"", "'".repeat(3) + "a\"b,}c" + "'".repeat(3), "'a\\'")) {
             format.tomlParser.parseString("items = [{s = $value}, 2]")
         }
+    }
+
+    @Serializable
+    private data class Nested(val a: Point)
+
+    @Serializable
+    private data class NestedList(val b: List<Nested>)
+
+    @Test
+    fun retainedInlineTablesInArraysCanBeDecodedRepeatedly() {
+        val document = format.tomlParser.parseString(
+            "value = [[{ a.x = 1 }]]\nlist = [[{ b = [{ a.x = 2 }] }]]\nboth = [[{ a = { x = 3 } }]]"
+        )
+        val before = document.prettyStr()
+        val (value, list, both) = document.children.map { TomlElement(it) }
+        repeat(2) {
+            assertEquals(listOf(listOf(Nested(Point(1)))), format.decodeFromTomlElement<List<List<Nested>>>(value))
+            assertEquals(
+                listOf(listOf(NestedList(listOf(Nested(Point(2)))))),
+                format.decodeFromTomlElement<List<List<NestedList>>>(list),
+            )
+            assertEquals(listOf(listOf(Nested(Point(3)))), format.decodeFromTomlElement<List<List<Nested>>>(both))
+        }
+        // decoding must neither rewrite dotted keys nor reparent the retained nodes
+        assertEquals(before, document.prettyStr())
+    }
+
+    @Test
+    fun inlineValuedDottedKeyDefinesItsPrefixTables() {
+        for (source in listOf(
+            "[a.b.c]\n[a]\nb.x = { y = 1 }\n[a.b]",
+            "[a.b]\nz = 1\n[a]\nb.x = { y = 1 }",
+            "[a.b]\nz = 1\n[a]\nb.x.w = { y = 1 }",
+        )) {
+            assertFailsWith<ParseException>(source) { format.tomlParser.parseString(source) }
+        }
+        format.tomlParser.parseString("[a.b.c]\n[a]\nb.x = { y = 1 }")
+        format.tomlParser.parseString("[a]\nb.x = { y = 1 }\nb.z = 2")
+    }
+
+    @Serializable
+    private data class Leaf(val z: Int)
+
+    @Serializable
+    private data class Merged(val x: Int, val y: Int, val c: Leaf)
+
+    @Serializable
+    private data class MergedRoot(val a: MergedHolder)
+
+    @Serializable
+    private data class MergedHolder(val b: Merged)
+
+    @Serializable
+    private data class Elements(val a: ElementsHolder)
+
+    @Serializable
+    private data class ElementsHolder(val b: List<Point>)
+
+    @Test
+    fun lenientInlineTableRedefinitionMergesNestedTablesRecursively() {
+        val source = "a = { b = { x = 1 } }\na = { b = { y = 2 } }\n[a.b.c]\nz = 3"
+        assertEquals(MergedRoot(MergedHolder(Merged(1, 2, Leaf(3)))), Toml.decodeFromString(MergedRoot.serializer(), source))
+        assertFailsWith<ParseException> { format.tomlParser.parseString(source) }
+
+        // array-of-tables elements stay separate elements instead of being merged together
+        assertEquals(
+            Elements(ElementsHolder(listOf(Point(1), Point(2)))),
+            Toml.decodeFromString(Elements.serializer(), "a = { b = [{ x = 1 }] }\na = { b = [{ x = 2 }] }"),
+        )
     }
 }

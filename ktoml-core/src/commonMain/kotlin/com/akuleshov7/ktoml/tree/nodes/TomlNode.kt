@@ -158,7 +158,7 @@ public sealed class TomlNode(
                             foundTable.mergeProvenance(insertionType)
                         }
                     }
-                    tomlTable.children.forEach { foundTable.appendCheckedKeyValue(it, validate) }
+                    foundTable.mergeChildrenFrom(tomlTable, validate)
                     foundTable
                 }
 
@@ -172,9 +172,16 @@ public sealed class TomlNode(
 
                 foundTable != null -> {
                     if (validate && !isContainerLevel) {
-                        foundTable.checkPassThroughAllowed(tomlTable, insertionType)
-                        if (insertionType == TableInsertionType.DOTTED_KEY) {
-                            foundTable.mergeProvenance(insertionType)
+                        // the prefix of an inline-valued dotted key (`b` in `b.x = { y = 1 }`) is
+                        // defined by that dotted key; only the final inline value is closed
+                        val prefixInsertionType = if (insertionType == TableInsertionType.INLINE_TABLE) {
+                            TableInsertionType.DOTTED_KEY
+                        } else {
+                            insertionType
+                        }
+                        foundTable.checkPassThroughAllowed(tomlTable, prefixInsertionType)
+                        if (prefixInsertionType == TableInsertionType.DOTTED_KEY) {
+                            foundTable.mergeProvenance(prefixInsertionType)
                         }
                     }
                     foundTable.resolveInsertionParent()
@@ -324,6 +331,27 @@ public sealed class TomlNode(
                 TableInsertionType.DOTTED_KEY -> TableProvenance.DOTTED_KEY
                 TableInsertionType.INLINE_TABLE -> provenance
             }
+        }
+    }
+
+    /**
+     * Moves the children of [source] (a table landing on this same-named table) into this table.
+     * In lenient mode (no validation) a nested table that already exists here is merged
+     * recursively instead of being added a second time, so that later lookups find a single table.
+     * Array-of-tables elements are never merged with each other: each one stays a separate element.
+     *
+     * @param source
+     * @param validate
+     */
+    private fun TomlNode.mergeChildrenFrom(source: TomlNode, validate: Boolean) {
+        source.children.toList().forEach { child ->
+            val existingTable = (child as? TomlTable)
+                ?.takeUnless { validate }
+                ?.let { table ->
+                    children.filterIsInstance<TomlTable>()
+                        .firstOrNull { it.name == table.name && it.type == table.type }
+                }
+            existingTable?.mergeChildrenFrom(child, validate) ?: appendCheckedKeyValue(child, validate)
         }
     }
 
