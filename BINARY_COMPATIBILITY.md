@@ -6,7 +6,7 @@ Keep the consumer compiler requirement as old as the serialization runtime permi
 it just to follow a newer Kotlin compiler release; a serialization upgrade requiring newer
 metadata must be verified and documented before changing the consumer baseline.
 
-The library is built with upstream's Kotlin 2.4.21 and serialization 1.12.0. This does not mean
+The library is built with upstream's Kotlin 2.4.21 and serialization 1.13.0. This does not mean
 every consumer needs compiler 2.4.21. `checkJvmConsumerCompatibility` independently resolves
 Kotlin **2.3.0** and its matching serialization compiler plugin, compiles a real application
 against the integrated JVM jar and its transitive runtime dependencies, and executes a TOML 1.1

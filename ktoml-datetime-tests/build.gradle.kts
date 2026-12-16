@@ -1,7 +1,6 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
-import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest
 
 /*
  * Test-only module (NOT published). It verifies the opt-in path: when a consumer adds kotlinx-datetime,
@@ -58,7 +57,7 @@ kotlin {
         val commonTest by getting {
             dependencies {
                 implementation(project(":ktoml-core"))
-                implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1-0.6.x-compat")
+                implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0-0.6.x-compat")
                 implementation(kotlin("test-common"))
                 implementation(kotlin("test-annotations-common"))
             }
@@ -82,14 +81,10 @@ kotlin {
         val jvmTest by getting {
             dependencies {
                 implementation(kotlin("test-junit5"))
-                implementation("org.junit.jupiter:junit-jupiter-engine:5.14.1")
+                implementation("org.junit.jupiter:junit-jupiter-engine:${Versions.JUNIT}")
             }
         }
     }
-}
-
-tasks.withType<KotlinJvmTest> {
-    useJUnitPlatform()
 }
 
 // Match core's test policy: run JS on Node; keep Wasm targets available without enabling their runners.
