@@ -3,7 +3,6 @@ import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
-import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest
 import kotlinx.validation.KotlinApiBuildTask
 import kotlinx.validation.KotlinApiCompareTask
 import kotlinx.validation.KotlinKlibAbiBuildTask
@@ -108,8 +107,8 @@ kotlin {
         val jvmTest by getting {
             dependencies {
                 implementation(kotlin("test-junit5"))
-                implementation("org.junit.jupiter:junit-jupiter-engine:5.14.1")
-                implementation("org.junit.jupiter:junit-jupiter-params:5.14.1")
+                implementation("org.junit.jupiter:junit-jupiter-engine:${Versions.JUNIT}")
+                implementation("org.junit.jupiter:junit-jupiter-params:${Versions.JUNIT}")
                 implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:${Versions.SERIALIZATION}")
             }
         }
@@ -117,10 +116,6 @@ kotlin {
 }
 
 configureSigning()
-
-tasks.withType<KotlinJvmTest> {
-    useJUnitPlatform()
-}
 
 // it is too time-consuming to support those tests
 tasks.withType<KotlinJsTest> {
