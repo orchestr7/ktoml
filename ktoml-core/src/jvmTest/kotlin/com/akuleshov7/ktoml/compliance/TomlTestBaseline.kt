@@ -9,9 +9,8 @@ package com.akuleshov7.ktoml.compliance
  *
  * **There are currently no known failures: the whole suite passes.** In particular, the
  * `invalid/encoding` cases (malformed UTF-8) are rejected at the suite's strict-UTF-8 input
- * boundary — see `TomlTestSuite.readTomlStrictUtf8`. That is a property of how the suite reads bytes,
- * not of ktoml: ktoml-core decodes an already-decoded [String] (no bytes to validate), and
- * ktoml-file/ktoml-source follow okio's lenient UTF-8 reading by design.
+ * boundary — see `TomlTestSuite.readTomlStrictUtf8`. ktoml-core parses an already-decoded [String]
+ * (no bytes to validate); the byte-based readers reject the same fixtures with their own strict decoding.
  *
  * The suite is pinned by the `toml-test` git submodule.
  */

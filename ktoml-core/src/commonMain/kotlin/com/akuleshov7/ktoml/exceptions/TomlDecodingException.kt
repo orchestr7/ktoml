@@ -90,3 +90,11 @@ internal class MissingRequiredPropertyException(message: String) : TomlDecodingE
  * @param message
  */
 internal class UnsupportedDecoderException(message: String) : TomlDecodingException(message)
+
+/**
+ * @param lineNo
+ */
+internal class MalformedUtf8Exception(lineNo: Int) : ParseException(
+    "Malformed UTF-8 input. TOML documents must be valid UTF-8.",
+    lineNo
+)
