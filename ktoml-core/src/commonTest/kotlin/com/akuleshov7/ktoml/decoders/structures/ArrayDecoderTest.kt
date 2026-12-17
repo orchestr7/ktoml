@@ -201,6 +201,41 @@ class SimpleArrayDecoderTest {
         }
     }
 
+    @Test
+    fun shouldThrowIllegalTypeExceptionOnNestedArrayDecodedAsScalar() {
+        // `a = [1, [2]]` holds a nested array element, but `List<Long>` expects a scalar in that position.
+        // Previously this crashed with an internal `UninitializedPropertyAccessException`
+        // (reported upstream as a StackOverflowError, orchestr7/ktoml#328) instead of a clear type error.
+        assertFailsWith<IllegalTypeException> {
+            Toml.decodeFromString<SimpleArray>("a = [1, [2]]")
+        }
+        assertFailsWith<IllegalTypeException> {
+            Toml.decodeFromString<SimpleStringArray>("""a = ["test", ["test"]]""")
+        }
+        // Original multiline input from #328 that crashed, and its variant with a trailing comma
+        // that the reporter said did not crash.
+        assertFailsWith<IllegalTypeException> {
+            Toml.decodeFromString<SimpleStringArray>(
+                """
+                a = [
+                    "test",
+                    ["test"]
+                ]
+                """.trimIndent()
+            )
+        }
+        assertFailsWith<IllegalTypeException> {
+            Toml.decodeFromString<SimpleStringArray>(
+                """
+                a = [
+                    "test",
+                    ["test"],
+                ]
+                """.trimIndent()
+            )
+        }
+    }
+
     enum class Enum {
         A,
         B,
