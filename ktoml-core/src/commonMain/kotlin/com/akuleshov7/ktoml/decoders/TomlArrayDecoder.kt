@@ -124,78 +124,36 @@ public class TomlArrayDecoder internal constructor(
             " should never be called for TomlArrayDecoder, because it is a more complex structure")
 
     /**
-     * When the current array element is itself an array (e.g. `[1, [2]]`) but the deserializer expects a
-     * scalar for this position, decoding would delegate to a nested [TomlArrayDecoder] whose state was never
-     * initialized, surfacing as a confusing internal `UninitializedPropertyAccessException`. Fail fast here
-     * with a clear type error instead. Nested arrays decoded into nested collections (e.g. `List<List<...>>`)
-     * are handled through [beginStructure] and never reach this check.
+     * Returns the decoder for the current scalar element. When that element is itself an array (e.g. `[1, [2]]`)
+     * but the deserializer expects a scalar at this position, decoding would otherwise delegate to a nested
+     * [TomlArrayDecoder] that was never initialized and fail with an internal error, so throw a clear type
+     * error instead. Nested arrays decoded into nested collections go through [beginStructure] instead.
      */
-    private fun checkCurrentElementIsNotArray() {
+    private fun scalarDecoder(): TomlAbstractDecoder {
         if (currentPrimitiveElementOfArray is TomlArray) {
             throw IllegalTypeException(
-                "Expected a single value in the array <${rootNode.key.last()}>, but found a nested array " +
-                        "<${currentPrimitiveElementOfArray.content}>. To decode nested arrays use a nested " +
-                        "collection type such as List<List<...>>.",
+                "Expected a scalar at index ${nextElementIndex - 1} in array <${rootNode.key.last()}>, " +
+                        "but found a nested array.",
                 rootNode.lineNo,
             )
         }
+        return currentElementDecoder
     }
 
-    override fun decodeString(): String {
-        checkCurrentElementIsNotArray()
-        return currentElementDecoder.decodeString()
-    }
-
-    override fun decodeInt(): Int {
-        checkCurrentElementIsNotArray()
-        return currentElementDecoder.decodeInt()
-    }
-
-    override fun decodeLong(): Long {
-        checkCurrentElementIsNotArray()
-        return currentElementDecoder.decodeLong()
-    }
-
-    override fun decodeShort(): Short {
-        checkCurrentElementIsNotArray()
-        return currentElementDecoder.decodeShort()
-    }
-
-    override fun decodeByte(): Byte {
-        checkCurrentElementIsNotArray()
-        return currentElementDecoder.decodeByte()
-    }
-
-    override fun decodeDouble(): Double {
-        checkCurrentElementIsNotArray()
-        return currentElementDecoder.decodeDouble()
-    }
-
-    override fun decodeFloat(): Float {
-        checkCurrentElementIsNotArray()
-        return currentElementDecoder.decodeFloat()
-    }
-
-    override fun decodeBoolean(): Boolean {
-        checkCurrentElementIsNotArray()
-        return currentElementDecoder.decodeBoolean()
-    }
-
-    override fun decodeChar(): Char {
-        checkCurrentElementIsNotArray()
-        return currentElementDecoder.decodeChar()
-    }
-
-    override fun decodeEnum(enumDescriptor: SerialDescriptor): Int {
-        checkCurrentElementIsNotArray()
-        return currentElementDecoder.decodeEnum(enumDescriptor)
-    }
-
+    override fun decodeString(): String = scalarDecoder().decodeString()
+    override fun decodeInt(): Int = scalarDecoder().decodeInt()
+    override fun decodeLong(): Long = scalarDecoder().decodeLong()
+    override fun decodeShort(): Short = scalarDecoder().decodeShort()
+    override fun decodeByte(): Byte = scalarDecoder().decodeByte()
+    override fun decodeDouble(): Double = scalarDecoder().decodeDouble()
+    override fun decodeFloat(): Float = scalarDecoder().decodeFloat()
+    override fun decodeBoolean(): Boolean = scalarDecoder().decodeBoolean()
+    override fun decodeChar(): Char = scalarDecoder().decodeChar()
+    override fun decodeEnum(enumDescriptor: SerialDescriptor): Int = scalarDecoder().decodeEnum(enumDescriptor)
     override fun <T> decodeSerializableValue(deserializer: DeserializationStrategy<T>): T = if (
         deserializer.isDateTime() || deserializer.isUnsigned()
     ) {
-        checkCurrentElementIsNotArray()
-        currentElementDecoder.decodeSerializableValue(deserializer)
+        scalarDecoder().decodeSerializableValue(deserializer)
     } else {
         super<TomlAbstractDecoder>.decodeSerializableValue(deserializer)
     }

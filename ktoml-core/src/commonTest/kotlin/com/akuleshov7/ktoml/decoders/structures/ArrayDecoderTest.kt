@@ -212,6 +212,28 @@ class SimpleArrayDecoderTest {
         assertFailsWith<IllegalTypeException> {
             Toml.decodeFromString<SimpleStringArray>("""a = ["test", ["test"]]""")
         }
+        // Original multiline input from #328 that crashed, and its variant with a trailing comma
+        // that the reporter said did not crash.
+        assertFailsWith<IllegalTypeException> {
+            Toml.decodeFromString<SimpleStringArray>(
+                """
+                a = [
+                    "test",
+                    ["test"]
+                ]
+                """.trimIndent()
+            )
+        }
+        assertFailsWith<IllegalTypeException> {
+            Toml.decodeFromString<SimpleStringArray>(
+                """
+                a = [
+                    "test",
+                    ["test"],
+                ]
+                """.trimIndent()
+            )
+        }
     }
 
     enum class Enum {
