@@ -1,6 +1,6 @@
 # Releasing ktoml
 
-## 1. Check and tag
+## 1. Prepare the release
 
 Run the tests, lint and [API checks](BINARY_COMPATIBILITY.md) before requesting a release.
 
@@ -9,13 +9,33 @@ Run the tests, lint and [API checks](BINARY_COMPATIBILITY.md) before requesting 
 ./gradlew detektAll diktatCheck
 ```
 
-Once authorized to release, tag the approved commit (replace `v1.0.0` with your version).
-Pushing a `v*` tag [starts CI](.github/workflows/release.yml), which stages the artifacts and creates a GitHub release.
+Run [VerCraft](https://github.com/orchestr7/vercraft) from a clean, up-to-date `main` at the
+approved commit. Use a full clone with `origin` pointing to this repository.
+**`makeRelease` pushes the release branch and tag immediately.** Run it only after release approval.
+
+For the first release after migrating from Reckon, choose an unused major or minor version
+ending in `.0`. VerCraft uses release branches to calculate versions, so it cannot infer the
+next release line from old tags alone. Replace `1.0.0` below with the approved version.
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+./gradlew makeRelease -PsemVer=1.0.0
 ```
+
+This example creates `release/1.0.x` and `v1.0.0`. Keep the release branch in the repository.
+For later releases, run **one** of the following commands from `main`.
+
+```sh
+./gradlew makeRelease -PreleaseType=MINOR
+./gradlew makeRelease -PreleaseType=MAJOR
+```
+
+For a patch, push or merge the approved fix into the existing `release/<major>.<minor>.x`
+branch. VerCraft counts commits since the branch split from `main`. For example, one new
+commit on `release/1.0.x` gives `1.0.1`. A tag push alone cannot start a release.
+
+Every push to a release branch starts [CI](.github/workflows/release.yml). CI runs the
+build, tests and API checks, signs and stages the artifacts on Sonatype, then creates a GitHub release
+for the same version and commit. GitHub creates the patch tag if it is missing.
 
 ## 2. Manual promotion after CI staging
 

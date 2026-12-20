@@ -8,9 +8,18 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 plugins {
     kotlin("multiplatform") apply false
     kotlin("plugin.serialization") version Versions.KOTLIN apply false
+    id("com.akuleshov7.vercraft.plugin-gradle") version "0.8.0" apply false
     id("com.akuleshov7.buildutils.publishing-configuration")
     id("com.saveourtool.diktat") version "2.0.0"
     id("org.jetbrains.kotlinx.binary-compatibility-validator") version "0.18.1"
+}
+
+// Local makeRelease and release CI have the Git history VerCraft needs.
+if (System.getenv("GITHUB_ACTIONS") == null || hasProperty("release")) {
+    apply(plugin = "com.akuleshov7.vercraft.plugin-gradle")
+    System.getenv("GITHUB_OUTPUT")?.let { output ->
+        file(output).appendText("version=$version\n")
+    }
 }
 
 apiValidation {
@@ -23,8 +32,6 @@ apiValidation {
             .map(String::toBoolean).getOrElse(false)
     }
 }
-
-configureVersioning()
 
 allprojects {
     repositories {
