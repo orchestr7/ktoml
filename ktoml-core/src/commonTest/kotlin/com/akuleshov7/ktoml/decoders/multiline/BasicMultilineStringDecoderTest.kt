@@ -1,6 +1,7 @@
 package com.akuleshov7.ktoml.decoders.multiline
 
 import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.TomlInputConfig
 import com.akuleshov7.ktoml.exceptions.MissingRequiredPropertyException
 import com.akuleshov7.ktoml.exceptions.ParseException
 import kotlinx.serialization.Serializable
@@ -11,6 +12,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class BasicMultilineStringDecoderTest {
+    private val format = Toml(TomlInputConfig.compliant())
 
     @Serializable
     data class SimpleString(val a: String)
@@ -138,6 +140,21 @@ class BasicMultilineStringDecoderTest {
         // CRLF line endings behave like LF
         test = "a = \"\"\"x \\\r\nb\"\"\""
         assertEquals(SimpleString("x b"), Toml.decodeFromString(test))
+    }
+
+    @Test
+    fun lineContinuationRejectsNonAsciiWhitespaceBeforeNewlineRegression() {
+        for (space in listOf('\u00a0', '\u2003', '\u000b')) {
+            assertFailsWith<ParseException> {
+                format.decodeFromString<SimpleString>("a = \"\"\"one\\$space\ntwo\"\"\"")
+            }
+        }
+    }
+
+    @Test
+    fun lineContinuationKeepsNonAsciiWhitespaceAfterNewlineRegression() {
+        val input = "a = \"\"\"one\\\n \t\u00a0two\"\"\""
+        assertEquals(SimpleString("one\u00a0two"), format.decodeFromString<SimpleString>(input))
     }
 
     @Test

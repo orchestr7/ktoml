@@ -283,6 +283,35 @@ class TomlElementTest {
         }
     }
 
+    @Serializable
+    private data class Point(val x: Int)
+
+    @Serializable
+    private data class Nested(val a: Point)
+
+    @Serializable
+    private data class NestedList(val b: List<Nested>)
+
+    @Test
+    fun repeatedDecodingPreservesRetainedInlineTablesInArraysRegression() {
+        val format = Toml(TomlInputConfig.compliant())
+        val document = format.tomlParser.parseString(
+            "value = [[{ a.x = 1 }]]\nlist = [[{ b = [{ a.x = 2 }] }]]\nboth = [[{ a = { x = 3 } }]]"
+        )
+        val before = document.prettyStr()
+        val (value, list, both) = document.children.map { TomlElement(it) }
+        repeat(2) {
+            assertEquals(listOf(listOf(Nested(Point(1)))), format.decodeFromTomlElement<List<List<Nested>>>(value))
+            assertEquals(
+                listOf(listOf(NestedList(listOf(Nested(Point(2)))))),
+                format.decodeFromTomlElement<List<List<NestedList>>>(list),
+            )
+            assertEquals(listOf(listOf(Nested(Point(3)))), format.decodeFromTomlElement<List<List<Nested>>>(both))
+        }
+        // decoding must neither rewrite dotted keys nor reparent the retained nodes
+        assertEquals(before, document.prettyStr())
+    }
+
     @Test
     fun decodesNullableRetainedValuesWithoutIteration() {
         for ((source, expected) in listOf("42" to 42, "null" to null)) {

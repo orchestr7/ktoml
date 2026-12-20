@@ -1,12 +1,18 @@
 package com.akuleshov7.ktoml.parsers
 
 import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.TomlInputConfig
+import com.akuleshov7.ktoml.exceptions.ParseException
 import com.akuleshov7.ktoml.tree.nodes.TableType
 import com.akuleshov7.ktoml.tree.nodes.TomlTable
+import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class TomlTableTest {
+    private val parser = TomlParser(TomlInputConfig.compliant())
+
     @Test
     // FixME: https://github.com/akuleshov7/ktoml/issues/30
     fun parsingRegression() {
@@ -137,6 +143,53 @@ class TomlTableTest {
                 |
                """.trimMargin(),
             parsedToml.prettyStr()
+        )
+    }
+
+    @Test
+    fun implicitParentTablesCanFollowSiblingHeadersRegression() {
+        parser.parseString("[a.b.c]\n[a.b.d]\n[a]\nx = 1\n[a.b]\ny = 2")
+    }
+
+    @Test
+    fun inlineTablesRejectExtensionsAndRedefinitionsRegression() {
+        for (suffix in listOf("a.c = { d = 2 }", "a.b.c = { d = 2 }", "a = { c = 2 }")) {
+            assertFailsWith<ParseException> { parser.parseString("a = { b = 1 }\n$suffix") }
+        }
+    }
+
+    @Serializable
+    private data class Leaf(val z: Int)
+
+    @Serializable
+    private data class Merged(val x: Int, val y: Int, val c: Leaf)
+
+    @Serializable
+    private data class MergedRoot(val a: MergedHolder)
+
+    @Serializable
+    private data class MergedHolder(val b: Merged)
+
+    @Serializable
+    private data class Point(val x: Int)
+
+    @Serializable
+    private data class Elements(val a: ElementsHolder)
+
+    @Serializable
+    private data class ElementsHolder(val b: List<Point>)
+
+    @Test
+    fun lenientRedefinitionMergesNestedTablesRecursivelyRegression() {
+        val source = "a = { b = { x = 1 } }\na = { b = { y = 2 } }\n[a.b.c]\nz = 3"
+        val expected = MergedRoot(MergedHolder(Merged(1, 2, Leaf(3))))
+        assertEquals(expected, Toml.decodeFromString(MergedRoot.serializer(), source))
+        assertFailsWith<ParseException> { parser.parseString(source) }
+
+        // array-of-tables elements stay separate elements instead of being merged together
+        assertEquals(
+            Elements(ElementsHolder(listOf(Point(1), Point(2)))),
+            Toml.decodeFromString(Elements.serializer(), "a = { b = [{ x = 1 }] }\na = { b = [{ x = 2 }] }"),
         )
     }
 }

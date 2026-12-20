@@ -1,12 +1,17 @@
 package com.akuleshov7.ktoml.parsers
 
 import com.akuleshov7.ktoml.Toml.Default.tomlParser
+import com.akuleshov7.ktoml.TomlInputConfig
+import com.akuleshov7.ktoml.exceptions.ParseException
 import com.akuleshov7.ktoml.tree.nodes.TomlArrayOfTablesElement
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class ArraysOfTablesTest {
+    private val parser = TomlParser(TomlInputConfig.compliant())
+
     @Test
     fun positiveSimpleParsing() {
         val string = """
@@ -642,5 +647,18 @@ class ArraysOfTablesTest {
                """.trimMargin(),
             parsedToml.prettyStr()
         )
+    }
+
+    @Test
+    fun arrayOfTablesHeaderCannotExtendStaticArrayRegression() {
+        assertFailsWith<ParseException> { parser.parseString("a = [{ x = 1 }]\n[[a]]\nx = 2") }
+        parser.parseString("[[a]]\nx = 1\n[[a]]\nx = 2")
+    }
+
+    @Test
+    fun inlineTableArrayRejectsEmptyEntriesRegression() {
+        for (source in listOf("items = [{s = 1},,]", "items = [{s = 1},,{s = 2}]")) {
+            assertFailsWith<ParseException> { parser.parseString(source) }
+        }
     }
 }
