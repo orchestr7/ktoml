@@ -1,6 +1,8 @@
 package com.akuleshov7.ktoml.decoders.tables
 
 import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.TomlInputConfig
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlin.test.Test
@@ -20,6 +22,8 @@ import kotlin.test.assertEquals
  * `StringIndexOutOfBoundsException`.
  */
 class NestedInlineTableTest {
+    private val format = Toml(TomlInputConfig.compliant())
+
     @Serializable
     data class Depth3Inner(val a: Int)
 
@@ -206,5 +210,103 @@ class NestedInlineTableTest {
             Lvl0("root", listOf(Lvl1("a", listOf(Lvl2("b", listOf(Lvl3("c"))))))),
             Toml.decodeFromString<Lvl0>(test),
         )
+    }
+
+    @Serializable
+    private data class Document(val arr: List<Element>)
+
+    @Serializable
+    private data class Element(val a: DottedParent)
+
+    @Serializable
+    private data class DottedParent(val b: List<Leaf>)
+
+    @Serializable
+    private data class Leaf(val c: Int)
+
+    @Test
+    fun dottedNestedInlineArrayDecodesIntoModelRegression() {
+        val expected = Document(listOf(Element(DottedParent(listOf(Leaf(1))))))
+        val input = "arr = [{ a.b = [{ c = 1 }] }]"
+        assertEquals(expected, format.decodeFromString<Document>(input))
+    }
+
+    @Test
+    fun dottedNestedArraysKeepArrayElementsSeparateRegression() {
+        val expected = Document(listOf(Element(DottedParent(listOf(Leaf(1)))), Element(DottedParent(listOf(Leaf(2))))))
+        val input = "arr = [{ a.b = [{ c = 1 }] }, { a.b = [{ c = 2 }] }]"
+        assertEquals(expected, format.decodeFromString<Document>(input))
+    }
+
+    @Test
+    fun dottedNestedArraysCanBeEmptyRegression() {
+        val expected = Document(listOf(Element(DottedParent(emptyList()))))
+        val input = "arr = [{ a.b = [] }]"
+        assertEquals(expected, format.decodeFromString<Document>(input))
+    }
+
+    @Serializable
+    private data class ScalarSiblingDocument(val arr: List<ScalarSiblingElement>)
+
+    @Serializable
+    private data class ScalarSiblingElement(val a: ScalarSibling)
+
+    @Serializable
+    private data class ScalarSibling(val b: List<Leaf>, val d: Int)
+
+    @Test
+    fun dottedNestedArraysSharePrefixesWithScalarFieldsRegression() {
+        val expected = ScalarSiblingDocument(listOf(ScalarSiblingElement(ScalarSibling(listOf(Leaf(1)), 2))))
+        for (fields in listOf("a.b = [{ c = 1 }], a.d = 2", "a.d = 2, a.b = [{ c = 1 }]")) {
+            assertEquals(expected, format.decodeFromString<ScalarSiblingDocument>("arr = [{ $fields }]"))
+        }
+    }
+
+    @Serializable
+    private data class InlineSiblingDocument(val arr: List<InlineSiblingElement>)
+
+    @Serializable
+    private data class InlineSiblingElement(val a: InlineSibling)
+
+    @Serializable
+    private data class InlineSibling(val b: List<Leaf>, val d: Leaf)
+
+    @Test
+    fun dottedNestedArraysSharePrefixesWithInlineTablesRegression() {
+        val expected = InlineSiblingDocument(listOf(InlineSiblingElement(InlineSibling(listOf(Leaf(1)), Leaf(2)))))
+        val input = "arr = [{ a.b = [{ c = 1 }], a.d = { c = 2 } }]"
+        assertEquals(expected, format.decodeFromString<InlineSiblingDocument>(input))
+    }
+
+    @Serializable
+    private data class SiblingDocument(val arr: List<SiblingElement>)
+
+    @Serializable
+    private data class SiblingElement(val a: Siblings)
+
+    @Serializable
+    private data class Siblings(val b: List<Leaf>, val d: List<Leaf>)
+
+    @Test
+    fun dottedNestedArraysShareOnlyTheirCommonPrefixRegression() {
+        val expected = SiblingDocument(listOf(SiblingElement(Siblings(listOf(Leaf(1)), listOf(Leaf(2))))))
+        val input = "arr = [{ a.b = [{ c = 1 }], a.d = [{ c = 2 }] }]"
+        assertEquals(expected, format.decodeFromString<SiblingDocument>(input))
+    }
+
+    @Serializable
+    private data class QuotedDocument(val arr: List<QuotedElement>)
+
+    @Serializable
+    private data class QuotedElement(val a: QuotedParent)
+
+    @Serializable
+    private data class QuotedParent(@SerialName("b.d") val values: List<Leaf>)
+
+    @Test
+    fun dottedNestedArraysPreserveQuotedDotsRegression() {
+        val expected = QuotedDocument(listOf(QuotedElement(QuotedParent(listOf(Leaf(1))))))
+        val input = "arr = [{ a.\"b.d\" = [{ c = 1 }] }]"
+        assertEquals(expected, format.decodeFromString<QuotedDocument>(input))
     }
 }

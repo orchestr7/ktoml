@@ -11,6 +11,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class DottedKeyParserTest {
+    private val parser = TomlParser(TomlInputConfig.compliant())
+
     @Test
     fun positiveParsingTest() {
         var test = TomlKey("\"a.b.c\"", 0)
@@ -161,8 +163,6 @@ class DottedKeyParserTest {
 
     @Test
     fun compliantParserRejectsDuplicateKeysAtSameLevel() {
-        val parser = TomlParser(TomlInputConfig.compliant())
-
         listOf(
             "name = \"Tom\"\nname = \"Pradyun\"",
             "spelling = \"favorite\"\n\"spelling\" = \"favourite\"",
@@ -188,6 +188,51 @@ class DottedKeyParserTest {
             name = "b"
         """.trimIndent()
 
-        TomlParser(TomlInputConfig.compliant()).parseString(toml)
+        parser.parseString(toml)
+    }
+
+    @Test
+    fun dottedInlineKeyCanShareNameWithRootKeyRegression() {
+        val document = parser.parseString("b = 1\na.b = { c = 2 }")
+        assertEquals(listOf("b", "a"), document.children.map { it.name })
+    }
+
+    @Test
+    fun dottedParentOfInlineTableStaysOpenRegression() {
+        parser.parseString("a.b = { x = 1 }\na.c = 2")
+        parser.parseString("a.b = { x = 1 }\na.c = { y = 2 }")
+        assertFailsWith<ParseException> { parser.parseString("a.b = { x = 1 }\na.b.y = 2") }
+    }
+
+    @Test
+    fun inlineTableAtDottedKeyDefinesItsPrefixesRegression() {
+        for (source in listOf(
+            "[a.b.c]\n[a]\nb.x = { y = 1 }\n[a.b]",
+            "[a.b]\nz = 1\n[a]\nb.x = { y = 1 }",
+            "[a.b]\nz = 1\n[a]\nb.x.w = { y = 1 }",
+        )) {
+            assertFailsWith<ParseException>(source) { parser.parseString(source) }
+        }
+        parser.parseString("[a.b.c]\n[a]\nb.x = { y = 1 }")
+        parser.parseString("[a]\nb.x = { y = 1 }\nb.z = 2")
+    }
+
+    @Test
+    fun dottedKeyTargetCannotBeRedefinedByHeaderRegression() {
+        assertFailsWith<ParseException> {
+            parser.parseString("[a.b.c]\n[a]\nb.x = 1\n[a.b]")
+        }
+    }
+
+    @Test
+    fun dottedKeyPrefixCannotBeRedefinedByHeaderRegression() {
+        assertFailsWith<ParseException> {
+            parser.parseString("[a.b.c.d]\n[a]\nb.c.x = 1\n[a.b]")
+        }
+    }
+
+    @Test
+    fun dottedTablesRemainExtensibleWithinSectionRegression() {
+        parser.parseString("[a.b.c]\n[a]\nb.x = 1\nb.y = 2\n[a.b.d]\nz = 3")
     }
 }

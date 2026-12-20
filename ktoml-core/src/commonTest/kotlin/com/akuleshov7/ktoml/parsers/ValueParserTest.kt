@@ -4,12 +4,15 @@ import com.akuleshov7.ktoml.TomlInputConfig
 import com.akuleshov7.ktoml.exceptions.ParseException
 import com.akuleshov7.ktoml.tree.nodes.TomlKeyValuePrimitive
 import com.akuleshov7.ktoml.tree.nodes.pairs.values.*
+import com.akuleshov7.ktoml.tree.nodes.parseValue
 import com.akuleshov7.ktoml.tree.nodes.splitKeyValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class ValueParserTest {
+    private val config = TomlInputConfig.compliant()
+
     @Test
     fun parsingTest() {
         testTomlValue(Pair("a", "\"gfhgfhfg\""), NodeType.STRING)
@@ -267,6 +270,38 @@ class ValueParserTest {
 
         assertFailsWith<ParseException> {
             TomlKeyValuePrimitive("a" to "\"\"\"t\\ \"\"\"", 0)
+        }
+    }
+
+    @Test
+    fun escapedCarriageReturnIsPreservedRegression() {
+        assertEquals("first\r\nsecond", "\"\"\"first\\r\\nsecond\"\"\"".parseValue(1, config).content)
+    }
+
+    @Test
+    fun multilineBasicStringNormalizesCrlfRegression() {
+        val source = "\"\"\"\r\nfirst\r\nsecond\"\"\""
+        assertEquals("first\nsecond", TomlBasicString(source, 1).content)
+    }
+
+    @Test
+    fun multilineLiteralStringNormalizesCrlfRegression() {
+        val source = "'".repeat(3) + "\r\nfirst\r\nsecond" + "'".repeat(3)
+        assertEquals("first\nsecond", TomlLiteralString(source, 1, config).content)
+    }
+
+    @Test
+    fun parseValueNormalizesMultilineCrlfRegression() {
+        for (delimiter in listOf("\"\"\"", "'".repeat(3))) {
+            val source = delimiter + "\r\nfirst\r\nsecond" + delimiter
+            assertEquals("first\nsecond", source.parseValue(1, config).content)
+        }
+    }
+
+    @Test
+    fun multilineStringsRejectLoneCarriageReturnRegression() {
+        for (delimiter in listOf("\"\"\"", "'".repeat(3))) {
+            assertFailsWith<ParseException> { (delimiter + "first\rsecond" + delimiter).parseValue(1, config) }
         }
     }
 
