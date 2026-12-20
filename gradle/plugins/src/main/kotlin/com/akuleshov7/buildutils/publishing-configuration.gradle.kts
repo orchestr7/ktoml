@@ -9,7 +9,7 @@ plugins {
     signing
 }
 
-run {
+if (hasProperty("release")) {
     // If present, set properties from env variables. If any are absent, release will fail.
     System.getenv("SONATYPE_USER")?.let {
         extra.set("sonatypeUsername", it)
@@ -29,6 +29,9 @@ run {
         if (hasProperty("sonatypeUsername")) {
             configureNexusPublishing()
         }
+    } else {
+        // Kotlin Multiplatform registers target publications in the module build script.
+        afterEvaluate { configureSigning() }
     }
 }
 
