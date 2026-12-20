@@ -6,6 +6,7 @@ import com.akuleshov7.ktoml.exceptions.ParseException
 import com.akuleshov7.ktoml.tree.nodes.TableType
 import com.akuleshov7.ktoml.tree.nodes.TomlTable
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -191,5 +192,46 @@ class TomlTableTest {
             Elements(ElementsHolder(listOf(Point(1), Point(2)))),
             Toml.decodeFromString(Elements.serializer(), "a = { b = [{ x = 1 }] }\na = { b = [{ x = 2 }] }"),
         )
+    }
+
+    @Serializable
+    private data class RedefinedRoot<T>(val a: RedefinedTable<T>)
+
+    @Serializable
+    private data class RedefinedTable<T>(val b: T, val sibling: Int? = null)
+
+    @Serializable
+    private data class Branch(val x: Int, val c: Leaf? = null)
+
+    @Test
+    fun lenientRedefinitionKeepsTableWhenArrayFollowsRegression() {
+        val source = """
+            a = { b = { x = 1 } }
+            a = { b = [{ y = 2 }] }
+            [a.b.c]
+            z = 3
+        """.trimIndent()
+
+        val expected = RedefinedRoot(RedefinedTable(Branch(1, Leaf(3))))
+        assertEquals(expected, Toml.decodeFromString<RedefinedRoot<Branch>>(source))
+        assertFailsWith<ParseException> {
+            Toml(TomlInputConfig.compliant()).decodeFromString<RedefinedRoot<Branch>>(source)
+        }
+    }
+
+    @Test
+    fun lenientRedefinitionKeepsArrayWhenTableFollowsRegression() {
+        val source = """
+            a = { b = [{ x = 1 }, { x = 2 }] }
+            a = { b = { y = 3 }, sibling = 4 }
+            [a.b.c]
+            z = 5
+        """.trimIndent()
+
+        val expected = RedefinedRoot(RedefinedTable(listOf(Branch(1), Branch(2, Leaf(5))), sibling = 4))
+        assertEquals(expected, Toml.decodeFromString<RedefinedRoot<List<Branch>>>(source))
+        assertFailsWith<ParseException> {
+            Toml(TomlInputConfig.compliant()).decodeFromString<RedefinedRoot<List<Branch>>>(source)
+        }
     }
 }

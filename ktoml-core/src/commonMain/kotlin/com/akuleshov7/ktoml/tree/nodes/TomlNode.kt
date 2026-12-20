@@ -336,22 +336,28 @@ public sealed class TomlNode(
 
     /**
      * Moves the children of [source] (a table landing on this same-named table) into this table.
-     * In lenient mode (no validation) a nested table that already exists here is merged
-     * recursively instead of being added a second time, so that later lookups find a single table.
-     * Array-of-tables elements are never merged with each other: each one stays a separate element.
+     * In lenient mode, merge nested tables of the same kind recursively and keep array elements
+     * separate. If a table and an array of tables share a name, keep the first definition,
+     * matching the behavior of [insertTableToTree] for conflicting inline values.
      *
      * @param source
      * @param validate
      */
-    private fun TomlNode.mergeChildrenFrom(source: TomlNode, validate: Boolean) {
+    private fun TomlTable.mergeChildrenFrom(source: TomlTable, validate: Boolean) {
         source.children.toList().forEach { child ->
-            val existingTable = (child as? TomlTable)
-                ?.takeUnless { validate }
-                ?.let { table ->
-                    children.filterIsInstance<TomlTable>()
-                        .firstOrNull { it.name == table.name && it.type == table.type }
-                }
-            existingTable?.mergeChildrenFrom(child, validate) ?: appendCheckedKeyValue(child, validate)
+            if (validate || child !is TomlTable) {
+                appendCheckedKeyValue(child, validate)
+                return@forEach
+            }
+
+            val existingTable = children.asSequence()
+                .filterIsInstance<TomlTable>()
+                .firstOrNull { it.name == child.name }
+            if (existingTable == null) {
+                appendChild(child)
+            } else if (existingTable.type == child.type) {
+                existingTable.mergeChildrenFrom(child, validate)
+            }
         }
     }
 
