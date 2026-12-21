@@ -395,15 +395,49 @@ Toml(
         allowEmptyToml = true,
         // allow/prohibit default values during the deserialization, default is false
         ignoreDefaultValues = false,
+        // require nullable properties without a default value to be present in the input, default false
+        // (a missing one is decoded as null, see "Null values" below)
+        explicitNulls = false,
     ),
     outputConfig = TomlOutputConfig(
         // indentation symbols for serialization, default 4 spaces
-        indentation = Indentation.FOUR_SPACES,
+        indentation = TomlIndentation.FOUR_SPACES,
+        // omit null properties instead of writing "a = null", default true
+        ignoreNullValues = true,
+        // allow/prohibit writing the non-standard "null" literal (null array elements, null map values),
+        // default true, false in TomlOutputConfig.compliant()
+        allowNullValues = true,
     )
 ).decodeFromString<MyClass>(
     tomlString
 )
 ```
+
+#### Null values
+TOML has no null value. By default, ktoml writes a null property by leaving it out (`ignoreNullValues = true`),
+and reads a missing property as `null` when it is nullable and has no default value. So a class like
+`data class A(val b: A?)` round-trips through `Toml.encodeToString` and `Toml.decodeFromString`, including in
+compliant mode:
+
+| Property                    | Key missing in the input                       | `a = null` in the input (lenient mode only) |
+|-----------------------------|------------------------------------------------|---------------------------------------------|
+| `val a: String?`            | `null`                                         | `null`                                      |
+| `val a: String? = "x"`      | `"x"` (the default)                            | `null`                                      |
+| `val a: String`             | error: missing required property               | error: null value for a non-null type       |
+| `val a: String = "x"`       | `"x"` (the default)                            | error: null value for a non-null type       |
+
+* Set `TomlInputConfig(explicitNulls = true)` to require every property without a default value, nullable or not.
+  `ignoreDefaultValues = true` also requires every property.
+* kotlinx.serialization does not tell formats about `@Required`: `@Required val a: String? = "x"` looks exactly like
+  `val a: String?`, so a missing key is decoded as `null`, not as an error. Use `explicitNulls = true` if you rely
+  on `@Required` for nullable properties.
+* A null property with a **non-null default** does not survive a round trip: `A(a = null)` for
+  `val a: String? = "x"` is written without `a` and read back as `"x"`. Prefer `= null` as the default of nullable
+  properties. Outside compliant mode, `ignoreNullValues = false` writes `a = null` instead.
+* A null array element or map value cannot be left out without changing the data. The default configuration writes
+  `null`, which ktoml reads back (unless `allowNullValues = false` on input), but other TOML tools reject it.
+  `TomlOutputConfig.compliant()` (or `allowNullValues = false`) fails with an encoding error instead of producing
+  invalid TOML.
 
 ## How ktoml works: examples
 :heavy_exclamation_mark: You can check how below examples work in [decoding ReadMeExampleTest](https://github.com/orchestr7/ktoml/blob/main/ktoml-core/src/commonTest/kotlin/com/akuleshov7/ktoml/decoders/ReadMeExampleTest.kt) and [encoding ReadMeExampleTest](https://github.com/orchestr7/ktoml/blob/main/ktoml-core/src/commonTest/kotlin/com/akuleshov7/ktoml/encoders/ReadMeExampleTest.kt).
@@ -584,8 +618,8 @@ data class MyClass(
 @Serializable
 data class Table1(
     @TomlComments(inline = "At the end of lines too")
-    // nullable values, represented as "null" in toml. For more strict behavior,
-    // null values can be ignored with the ignoreNullValues config property.
+    // null properties are left out by default (ignoreNullValues = true), and a missing
+    // nullable property is decoded as null. Set ignoreNullValues = false to write "null".
     val property1: Long?,
     // please note, that according to the specification of toml integer values should be represented with Long
     val property2: Long,
