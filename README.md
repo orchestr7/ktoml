@@ -673,6 +673,39 @@ Toml.encodeToString<MyClass>(/* your encoded object */)
 ## Q&A
 
 <details>
+<summary>How can I read a single value without a data class?</summary>
+
+`partiallyDecodeFromString` takes a table name. In this example, `content` is a table and
+`version` is a key, so passing `"content.version"` would look for a missing table.
+
+If the document contains only top-level tables with string values, decode it as nested maps.
+
+```kotlin
+import com.akuleshov7.ktoml.Toml
+import kotlinx.serialization.decodeFromString
+
+val input = "[content]\nversion = \"1.2.3\""
+val tables = Toml.decodeFromString<Map<String, Map<String, String>>>(input)
+val version = tables.getValue("content").getValue("version") // "1.2.3"
+```
+
+If other tables have different types, use the [parsed-document API](docs/parsed-elements.md)
+to decode only the table you need. This experimental example requires string values only in `content`.
+
+```kotlin
+@file:OptIn(com.akuleshov7.ktoml.annotations.ExperimentalKtomlApi::class)
+
+import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.decodeFromTomlElement
+
+val input = "[content]\nversion = \"1.2.3\"\n[other]\ncount = 2"
+val table = Toml.parseToTomlElement(input).tables().getValue("content")
+val content = Toml.decodeFromTomlElement<Map<String, String>>(table)
+val version = content.getValue("version") // "1.2.3"
+```
+</details>
+
+<details>
 <summary>I want to catch ktoml-specific exceptions in my code, how can I do it?</summary>
 
 Ktoml may generate various exceptions when encountering invalid input. It's important to note that certain strict checks
