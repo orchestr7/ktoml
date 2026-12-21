@@ -99,8 +99,24 @@ public abstract class TomlAbstractEncoder protected constructor(
     }
 
     override fun encodeNull() {
+        if (!outputConfig.allowNullValues) {
+            throw UnsupportedEncodingFeatureException(
+                "TOML has no null value, so null cannot be encoded ${describeNullPosition()}. Null class properties " +
+                        "are omitted when ignoreNullValues is enabled, but a null array element or map value cannot be " +
+                        "omitted without changing the data. Use a non-null value, or a TomlOutputConfig with " +
+                        "allowNullValues = true to write ktoml's non-standard null literal."
+            )
+        }
         appendValue(TomlNull())
     }
+
+    /**
+     * Describes where a null value is being encoded, for error messages.
+     *
+     * @return a human-readable description of the current position
+     */
+    internal open fun describeNullPosition(): String =
+        attributes.key?.let { "for key <$it>" } ?: "at this position"
 
     override fun encodeInline(descriptor: SerialDescriptor): Encoder {
         // Value (inline) class always has one element

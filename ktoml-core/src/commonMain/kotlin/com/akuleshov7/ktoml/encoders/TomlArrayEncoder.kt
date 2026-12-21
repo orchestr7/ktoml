@@ -76,6 +76,9 @@ public class TomlArrayEncoder internal constructor(
 
     override fun isNextElementKey(descriptor: SerialDescriptor, index: Int): Boolean = false
 
+    override fun describeNullPosition(): String =
+        attributes.parent?.key?.let { "as an element of array <$it>" } ?: "as an array element"
+
     override fun appendValue(value: TomlValue) {
         values += value
 
