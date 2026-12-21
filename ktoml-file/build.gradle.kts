@@ -23,7 +23,6 @@ kotlin {
     mingwX64()
     linuxX64()
     linuxArm64()
-    macosX64()
     macosArm64()
     iosX64()
     iosArm64()
@@ -43,7 +42,7 @@ kotlin {
                 api(project(":ktoml-core"))
                 api(project(":ktoml-source"))
                 implementation("com.squareup.okio:okio:${Versions.OKIO}")
-                implementation("org.jetbrains.kotlin:kotlin-stdlib:${Versions.KOTLIN}")
+                implementation("org.jetbrains.kotlin:kotlin-stdlib:${Versions.KOTLIN_STDLIB}")
                 implementation(project(":ktoml-okio"))
             }
         }

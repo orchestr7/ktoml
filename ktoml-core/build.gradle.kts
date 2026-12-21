@@ -35,16 +35,14 @@ kotlin {
     mingwX64()
     linuxX64()
     linuxArm64()
-    macosX64()
     macosArm64()
     iosX64()
     iosArm64()
     iosSimulatorArm64()
     @OptIn(ExperimentalWasmDsl::class)
     wasmWasi {
-        nodejs()
+        wasmtime()
     }
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
         nodejs()
@@ -70,7 +68,7 @@ kotlin {
                 // `LocalTime` is opt-in: the consumer adds `org.jetbrains.kotlinx:kotlinx-datetime` (0.6.0+)
                 // and ktoml bridges to its serializers by serial name. A consumer that never names those
                 // types pulls no date library.
-                implementation("org.jetbrains.kotlin:kotlin-stdlib:${Versions.KOTLIN}")
+                implementation("org.jetbrains.kotlin:kotlin-stdlib:${Versions.KOTLIN_STDLIB}")
             }
         }
 
@@ -83,6 +81,14 @@ kotlin {
                 // stdlib `kotlin.time.Instant`, locals as raw text / `String`). Tests for the
                 // `kotlinx.datetime.Local*` bridge live in the separate `:ktoml-datetime-tests` module.
             }
+        }
+
+        // Wasm requires the standard library ABI to match the compiler.
+        wasmJsMain.dependencies {
+            implementation(kotlin("stdlib"))
+        }
+        wasmWasiMain.dependencies {
+            implementation(kotlin("stdlib"))
         }
 
         val jsTest by getting {
@@ -121,7 +127,7 @@ tasks.withType<KotlinJsTest> {
             this.name.contains("wasmJsNodeTest") ||
             this.name.contains("wasmJsD8Test") ||
             this.name.contains("wasmWasiBrowserTest") ||
-            this.name.contains("wasmWasiNodeTest")
+            this.name.contains("wasmWasiWasmtimeTest")
     ) {
         this.enabled = false
     }

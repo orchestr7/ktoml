@@ -1,13 +1,25 @@
 # API and binary compatibility
 
+## Kotlin 2.5 migration
+
+Kotlin 2.5 rejects the deprecated `macosX64` target. All published ktoml modules therefore stop
+producing Native artifacts for Intel Macs. Native macOS builds use `macosArm64` for Apple Silicon.
+Use the JVM artifacts on Intel Macs, or a previous release that still publishes the `macosX64`
+Native variant. The `iosX64` simulator target remains available.
+
+WASI builds now use Wasmtime. Kotlin/Native 2.5 produces KLib ABI 2.5.0, which
+Kotlin/Native 2.4.21 cannot read. Native consumers need a compatible compiler.
+
 ## Kotlin compiler compatibility
 
 Keep the consumer compiler requirement as old as the serialization runtime permits. Do not raise
 it just to follow a newer Kotlin compiler release; a serialization upgrade requiring newer
 metadata must be verified and documented before changing the consumer baseline.
 
-The library is built with upstream's Kotlin 2.4.21 and serialization 1.13.0. This does not mean
-every consumer needs compiler 2.4.21. `checkJvmConsumerCompatibility` independently resolves
+The library builds with Kotlin 2.5.0 and serialization 1.13.0. The language and API versions
+are set to Kotlin 2.4. JVM artifacts declare stdlib 2.4.21 so Kotlin 2.3 can read the metadata
+of both the library and its dependencies. Wasm uses stdlib 2.5.0 to match the compiler ABI.
+`checkJvmConsumerCompatibility` independently resolves
 Kotlin **2.3.0** and its matching serialization compiler plugin, compiles a real application
 against the integrated JVM jar and its transitive runtime dependencies, and executes a TOML 1.1
 decode/encode round trip using its generated serializers. It runs as part of `check`/`build` and CI.

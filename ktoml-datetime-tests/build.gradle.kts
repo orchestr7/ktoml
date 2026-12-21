@@ -32,18 +32,16 @@ kotlin {
     mingwX64()
     linuxX64()
     linuxArm64()
-    macosX64()
     macosArm64()
     iosX64()
     iosArm64()
     iosSimulatorArm64()
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         nodejs()
     }
     @OptIn(ExperimentalWasmDsl::class)
     wasmWasi {
-        nodejs()
+        wasmtime()
     }
     applyDefaultHierarchyTemplate()
 

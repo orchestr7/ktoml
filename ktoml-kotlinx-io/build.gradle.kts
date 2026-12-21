@@ -23,7 +23,6 @@ kotlin {
     mingwX64()
     linuxX64()
     linuxArm64()
-    macosX64()
     macosArm64()
     iosX64()
     iosArm64()
@@ -42,7 +41,7 @@ kotlin {
             dependencies {
                 api(project(":ktoml-core"))
                 api("org.jetbrains.kotlinx:kotlinx-io-core:${Versions.KOTLINX_IO}")
-                implementation("org.jetbrains.kotlin:kotlin-stdlib:${Versions.KOTLIN}")
+                implementation("org.jetbrains.kotlin:kotlin-stdlib:${Versions.KOTLIN_STDLIB}")
             }
         }
 

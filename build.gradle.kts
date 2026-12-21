@@ -2,6 +2,8 @@ import com.akuleshov7.buildutils.*
 import com.saveourtool.diktat.plugin.gradle.DiktatExtension
 import com.saveourtool.diktat.plugin.gradle.DiktatGradlePlugin
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
@@ -62,6 +64,12 @@ allprojects {
     configureDetekt()
 
     plugins.withId("org.jetbrains.kotlin.multiplatform") {
+        // Emit JVM metadata readable by the Kotlin 2.3 consumer tested in checkJvmConsumerCompatibility.
+        extensions.configure<KotlinMultiplatformExtension> {
+            compilerOptions.languageVersion.set(KotlinVersion.KOTLIN_2_4)
+            compilerOptions.apiVersion.set(KotlinVersion.KOTLIN_2_4)
+        }
+
         // JUnit 6 needs Java 17. The main JVM compilations still use Java 8.
         val testJavaVersion = JavaLanguageVersion.of(17)
         val toolchains = extensions.getByType<JavaToolchainService>()
