@@ -22,4 +22,22 @@ class TomlInputConfigTest {
         assertFalse(config.copy(false, false, false, true, false, false).allowTableRedefinition)
         assertTrue(config.copy(allowTableRedefinition = true).allowTableRedefinition)
     }
+
+    @Test
+    fun explicitNullsIsDisabledByDefaultAndInCompliantMode() {
+        assertFalse(TomlInputConfig().explicitNulls)
+        assertFalse(TomlInputConfig.compliant().explicitNulls)
+        assertTrue(TomlInputConfig(explicitNulls = true).explicitNulls)
+    }
+
+    @Test
+    fun copyPreservesExplicitNulls() {
+        val config = TomlInputConfig(explicitNulls = true, allowTableRedefinition = false)
+
+        assertEquals(config, config.copy())
+        assertTrue(config.copy(ignoreUnknownNames = true).explicitNulls)
+        assertTrue(config.copy(false, false, false, true, false, false).explicitNulls)
+        assertTrue(config.copy(false, false, false, true, false, false, true).explicitNulls)
+        assertFalse(config.copy(explicitNulls = false).explicitNulls)
+    }
 }
