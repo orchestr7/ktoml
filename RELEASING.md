@@ -37,36 +37,43 @@ Every push to a release branch starts [CI](.github/workflows/release.yml). CI ru
 build, tests and API checks, signs and stages the artifacts on Sonatype, then creates a GitHub release
 for the same version and commit. GitHub creates the patch tag if it is missing.
 
-## 2. Manual promotion after CI staging
+## 2. Publish to Maven Central
 
-Look for this line in the CI logs.
+After CI succeeds, publish the staged artifacts manually in the Sonatype Central Portal.
+
+1. Sign in to [Sonatype Central Portal → Deployments](https://central.sonatype.com/publishing/deployments)
+   with an account that can publish under `com.akuleshov7`.
+2. Find `com.akuleshov7 (via OSSRH Staging API)`. Check that the deployment contains
+   `com.akuleshov7:ktoml-core` and the other ktoml modules at the version from the GitHub release.
+   If the status is already `PUBLISHING` or `PUBLISHED`, skip to step 5.
+3. For `PENDING` or `VALIDATING`, wait and click **Refresh**. If the status is `FAILED`,
+   review **Validation Results** on the deployment card and resolve the reported errors.
+4. When the status is `VALIDATED`, click **Publish** on the matching deployment.
+   Published versions cannot be replaced.
+5. While the status is `PUBLISHING`, wait and click **Refresh**. The release is complete
+   when the Portal shows **`PUBLISHED`**.
+
+Use the Portal status to confirm publication. A Maven Central directory can return `404`
+while individual artifacts are already available.
+
+### If the deployment is missing
+
+Check the **Sign and stage artifacts on Sonatype** step in the release workflow. For example,
+the CI log for `0.8.0` included this line.
 
 ```text
-Created staging repository 'com.akuleshov7--367d523a-ce26-49b3-91f1-e37efd243dab' at https://ossrh-staging-api.central.sonatype.com/service/local/repositories/com.akuleshov7--367d523a-ce26-49b3-91f1-e37efd243dab/content/
+Created staging repository 'com.akuleshov7--26fe9156-c913-4ebc-9543-d7f695a1b21d' at https://ossrh-staging-api.central.sonatype.com/service/local/repositories/com.akuleshov7--26fe9156-c913-4ebc-9543-d7f695a1b21d/content/
 ```
 
-**Use the exact same Portal token that CI used to publish.**
-For `401`, check that you used a valid [Portal token](https://central.sonatype.org/publish/generate-portal-token/) instead of your account password.
+CI runs `publishToSonatype`. An [open staging repository](https://central.sonatype.org/publish/publish-portal-ossrh-staging-api/#known-limitations)
+must be closed before it appears in the Portal. If the repository for this release is still
+open, check out the release branch at the commit built by CI. Set `SONATYPE_USER` and
+`SONATYPE_PASSWORD` to the same Portal token credentials used by CI, then run
 
-```bash
-# YOUR_TOKEN is the Base64-encoded token username:password pair
-export TOKEN='CREATE IT FROM LOGIN-PASSWORD'
-
-# Check the staging repositories
-curl -H "Authorization: Bearer $TOKEN" \
-  "https://ossrh-staging-api.central.sonatype.com/manual/search/repositories?ip=any&profile_id=com.akuleshov7"
-
-# Example response
-# {"repositories":[{"key":"nAOjPo/any/com.akuleshov7--367d523a-ce26-49b3-91f1-e37efd243dab","state":"open","description":"com.akuleshov7:ktoml:1.0.0","portal_deployment_id":null}]}
+```sh
+./gradlew -Prelease findSonatypeStagingRepository closeSonatypeStagingRepository
 ```
 
-Match the `open` repository to the CI log and version. Replace the example key below with
-the **full `key`** from your response, including the prefix and slashes.
-
-```bash
-# Promote to Maven Central automatically after validation
-curl -X POST -H "Authorization: Bearer $TOKEN" \
-  "https://ossrh-staging-api.central.sonatype.com/manual/upload/repository/nAOjPo/any/com.akuleshov7--367d523a-ce26-49b3-91f1-e37efd243dab?publishing_type=automatic"
-```
-
-Confirm `PUBLISHED` in the [Central Portal](https://central.sonatype.com/publishing/deployments).
+This submits the existing artifacts for validation. Return to
+[Deployments](https://central.sonatype.com/publishing/deployments) and complete the release
+with **Publish**.
