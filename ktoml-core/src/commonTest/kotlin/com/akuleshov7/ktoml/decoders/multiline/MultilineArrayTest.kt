@@ -1,6 +1,7 @@
 package com.akuleshov7.ktoml.decoders.multiline
 
 import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.TomlInputConfig
 import com.akuleshov7.ktoml.decoders.structures.NestedArray
 import com.akuleshov7.ktoml.exceptions.ParseException
 import kotlinx.serialization.Serializable
@@ -11,6 +12,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class MultilineArrayTest {
+    private val format = Toml(TomlInputConfig.compliant())
 
     @Serializable
     data class SimpleStringArray(val a: List<String>)
@@ -351,5 +353,35 @@ class MultilineArrayTest {
             ]
         """.trimIndent()
         assertEquals(expected, Toml.decodeFromString(toml))
+    }
+
+    @Test
+    fun rejectsUnicodeWhitespaceBeforeArrayElementRegression() {
+        assertFailsWith<ParseException> {
+            format.tomlParser.parseString("a = [\n\u30001\n]")
+        }
+    }
+
+    @Test
+    fun preservesUnicodeWhitespaceInsideMultilineStringRegression() {
+        val input = "a = [\"\"\"first\n\u3000second\"\"\"]"
+        val expected = mapOf("a" to listOf("first\n\u3000second"))
+        assertEquals(expected, format.decodeFromString<Map<String, List<String>>>(input))
+    }
+
+    @Test
+    fun rejectsUnicodeWhitespaceAfterMultilineStringRegression() {
+        for (delimiter in listOf("\"\"\"", "'".repeat(3))) {
+            assertFailsWith<ParseException> {
+                format.tomlParser.parseString("a = [" + delimiter + "first\n\u3000second" + delimiter + ",\n\u30001\n]")
+            }
+        }
+    }
+
+    @Test
+    fun allowsUnicodeWhitespaceInLiteralStringsAndCommentsRegression() {
+        val input = "a = ['''first\n\u3000second''', # \u3000 comment\n'''third\n# \u3000fourth''']"
+        val expected = mapOf("a" to listOf("first\n\u3000second", "third\n# \u3000fourth"))
+        assertEquals(expected, format.decodeFromString<Map<String, List<String>>>(input))
     }
 }

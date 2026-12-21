@@ -1,16 +1,18 @@
 package com.akuleshov7.ktoml.parsers
 
 import com.akuleshov7.ktoml.TomlInputConfig
+import com.akuleshov7.ktoml.exceptions.IllegalTypeException
 import com.akuleshov7.ktoml.exceptions.ParseException
 import com.akuleshov7.ktoml.tree.nodes.TomlKeyValuePrimitive
 import com.akuleshov7.ktoml.tree.nodes.pairs.values.TomlLong
 import com.akuleshov7.ktoml.tree.nodes.pairs.values.TomlUnsignedLong
+import com.akuleshov7.ktoml.utils.validateIntegerSyntax
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 
-/** Exercise integer syntax through complete TOML documents, not individual value nodes. */
+/** Tests integer syntax both directly and in complete TOML documents. */
 class IntegerFormatTest {
     private val parser = TomlParser(TomlInputConfig.compliant())
 
@@ -80,5 +82,38 @@ class IntegerFormatTest {
             ULong.MAX_VALUE,
             assertIs<TomlUnsignedLong>(parseInteger("0xFFFF_FFFF_FFFF_FFFF")).content,
         )
+    }
+
+    @Test
+    fun oversizedIntegerIsRejectedWithoutStackOverflowRegression() {
+        assertFailsWith<IllegalTypeException> {
+            parser.parseString("x = 1" + "0".repeat(10_000))
+        }
+    }
+
+    @Test
+    fun longIntegersAreStackSafeInEveryRadixRegression() {
+        for (prefix in listOf("", "0b", "0o", "0x")) {
+            (prefix + "1" + "0".repeat(10_000)).validateIntegerSyntax(1)
+            (prefix + "1_".repeat(5_000) + "0").validateIntegerSyntax(1)
+        }
+    }
+
+    @Test
+    fun rejectsMalformedLongIntegersInEveryRadixRegression() {
+        for (prefix in listOf("", "0b", "0o", "0x")) {
+            for (suffix in listOf("_", "__1", "G")) {
+                assertFailsWith<ParseException> {
+                    (prefix + "1".repeat(10_000) + suffix).validateIntegerSyntax(1)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun integerSyntaxRequiresAsciiDigitsRegression() {
+        for (token in listOf("\u0661", "1\u0661", "0x\u0661", "0b\uff11", "0o\uff17")) {
+            assertFailsWith<ParseException> { token.validateIntegerSyntax(1) }
+        }
     }
 }

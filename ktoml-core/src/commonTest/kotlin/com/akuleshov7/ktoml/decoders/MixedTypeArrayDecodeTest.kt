@@ -1,6 +1,8 @@
 package com.akuleshov7.ktoml.decoders
 
 import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.TomlInputConfig
+import com.akuleshov7.ktoml.tree.nodes.TomlInlineTable
 import com.akuleshov7.ktoml.tree.nodes.TomlKeyValueArray
 import com.akuleshov7.ktoml.tree.nodes.pairs.values.TomlArray
 import com.akuleshov7.ktoml.tree.nodes.pairs.values.TomlBoolean
@@ -82,6 +84,25 @@ class MixedTypeArrayDecodeTest {
 
         // each TomlValue.content holds the already-typed Kotlin value
         assertEquals(listOf<Any>(1L, "two", true, 3.5), elements.map { it.content })
+    }
+
+    @Test
+    fun mixedArrayWithQuotedInlineTableValuesRegression() {
+        val format = Toml(TomlInputConfig.compliant())
+        val strings = listOf(
+            "\"a\\\"b\"",
+            "\"\"\"a\"b,}\\\"c\"\"\"",
+            "'''a\"b,}c'''",
+            "'a\\'",
+        )
+        for (value in strings) {
+            val file = format.tomlParser.parseString("items = [{s = $value}, 2]")
+            val items = assertIs<TomlKeyValueArray>(file.children.single())
+            val elements = assertIs<TomlArray>(items.value).parse()
+            assertEquals(2, elements.size)
+            assertIs<TomlInlineTable>(elements[0])
+            assertEquals(2L, assertIs<TomlLong>(elements[1]).content)
+        }
     }
 
     @Test
