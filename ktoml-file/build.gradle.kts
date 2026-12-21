@@ -1,4 +1,3 @@
-import com.akuleshov7.buildutils.configureSigning
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -64,8 +63,6 @@ kotlin {
         }
     }
 }
-
-configureSigning()
 
 // ios tests on github are behaving differently than locally - as github moves resources to a different directory
 // so, as it is not critical, skipping them

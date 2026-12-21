@@ -1,4 +1,3 @@
-import com.akuleshov7.buildutils.configureSigning
 import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -114,8 +113,6 @@ kotlin {
         }
     }
 }
-
-configureSigning()
 
 // it is too time-consuming to support those tests
 tasks.withType<KotlinJsTest> {
