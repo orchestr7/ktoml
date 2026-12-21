@@ -9,6 +9,7 @@ package com.akuleshov7.ktoml.okio
 import com.akuleshov7.ktoml.Toml
 import com.akuleshov7.ktoml.annotations.ExperimentalKtomlApi
 import com.akuleshov7.ktoml.annotations.InternalKtomlApi
+import com.akuleshov7.ktoml.utils.strictUtf8Lines
 
 import okio.BufferedSink
 import okio.BufferedSource
@@ -17,8 +18,12 @@ import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.serializer
 
+private const val LINE_FEED: Byte = '\n'.code.toByte()
+
 /**
  * Decodes one TOML document from [source] using UTF-8.
+ *
+ * Malformed UTF-8 is rejected with a [com.akuleshov7.ktoml.exceptions.TomlDecodingException].
  *
  * This function consumes the document but does not close [source].
  *
@@ -30,7 +35,7 @@ import kotlinx.serialization.serializer
 public fun <T> Toml.decodeFromBufferedSource(
     deserializer: DeserializationStrategy<T>,
     source: BufferedSource,
-): T = decodeFromString(deserializer, generateSequence(source::readUtf8Line))
+): T = decodeFromString(deserializer, source.readTomlLines())
 
 /**
  * Decodes one TOML document from [source] using UTF-8 and the serializer for [T].
@@ -47,6 +52,8 @@ public inline fun <reified T> Toml.decodeFromBufferedSource(source: BufferedSour
 /**
  * Decodes one table from a TOML document in [source] using UTF-8.
  *
+ * Malformed UTF-8 is rejected with a [com.akuleshov7.ktoml.exceptions.TomlDecodingException].
+ *
  * This function consumes the document but does not close [source].
  *
  * @param deserializer deserialization strategy
@@ -61,7 +68,7 @@ public fun <T> Toml.partiallyDecodeFromBufferedSource(
     tomlTableName: String,
 ): T = partiallyDecodeFromString(
     deserializer,
-    generateSequence(source::readUtf8Line),
+    source.readTomlLines(),
     tomlTableName,
 )
 
@@ -115,3 +122,20 @@ public fun <T> Toml.encodeToBufferedSink(
 @ExperimentalKtomlApi
 public inline fun <reified T> Toml.encodeToBufferedSink(value: T, sink: BufferedSink): Unit =
     encodeToBufferedSink(serializersModule.serializer(), value, sink)
+
+/**
+ * Lazily reads the lines of a TOML document from this source, rejecting malformed UTF-8.
+ *
+ * Lines are read one at a time; the document is not buffered as a whole.
+ *
+ * @return sequence of lines that can be iterated only once
+ */
+@InternalKtomlApi
+public fun BufferedSource.readTomlLines(): Sequence<String> = strictUtf8Lines {
+    val newline = indexOf(LINE_FEED)
+    when {
+        newline != -1L -> readByteArray(newline + 1)
+        exhausted() -> null
+        else -> readByteArray()
+    }
+}

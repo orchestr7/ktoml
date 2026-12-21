@@ -764,6 +764,10 @@ public final class com/akuleshov7/ktoml/utils/UnsignedIntegerLimitsEnum : java/l
 	public static fun values ()[Lcom/akuleshov7/ktoml/utils/UnsignedIntegerLimitsEnum;
 }
 
+public final class com/akuleshov7/ktoml/utils/Utf8LinesKt {
+	public static final fun strictUtf8Lines (Lkotlin/jvm/functions/Function0;)Lkotlin/sequences/Sequence;
+}
+
 public final class com/akuleshov7/ktoml/utils/UtilsJvmKt {
 	public static final fun newLineChar ()C
 }

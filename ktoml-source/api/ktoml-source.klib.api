@@ -20,4 +20,5 @@ open class com.akuleshov7.ktoml.source/TomlSourceReader : com.akuleshov7.ktoml/T
     final object Default : com.akuleshov7.ktoml.source/TomlSourceReader // com.akuleshov7.ktoml.source/TomlSourceReader.Default|null[0]
 }
 
+final fun (okio/BufferedSource).com.akuleshov7.ktoml.source/tomlLines(): kotlin.sequences/Sequence<kotlin/String> // com.akuleshov7.ktoml.source/tomlLines|tomlLines@okio.BufferedSource(){}[0]
 final inline fun <#A: kotlin/Any?> (okio/Source).com.akuleshov7.ktoml.source/useLines(kotlin/Function1<kotlin.sequences/Sequence<kotlin/String>, #A>): #A // com.akuleshov7.ktoml.source/useLines|useLines@okio.Source(kotlin.Function1<kotlin.sequences.Sequence<kotlin.String>,0:0>){0§<kotlin.Any?>}[0]

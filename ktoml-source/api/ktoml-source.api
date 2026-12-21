@@ -4,6 +4,7 @@ public final class com/akuleshov7/ktoml/source/JvmStreamsKt {
 }
 
 public final class com/akuleshov7/ktoml/source/SourceUtilsKt {
+	public static final fun tomlLines (Lokio/BufferedSource;)Lkotlin/sequences/Sequence;
 	public static final fun useLines (Lokio/Source;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 }
 
