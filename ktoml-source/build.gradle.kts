@@ -1,4 +1,3 @@
-import com.akuleshov7.buildutils.configureSigning
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -65,5 +64,3 @@ kotlin {
         }
     }
 }
-
-configureSigning()
