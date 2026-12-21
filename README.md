@@ -24,71 +24,7 @@ In case you don't have much time for this - at least spend 5 seconds to give us 
 
 ## Acknowledgement
 Special thanks to those awesome developers who give us great suggestions, help us to maintain and improve this project:
-@NightEule5, @bishiboosh, @Peanuuutz, @petertrr, @nulls, @Olivki, @edrd-f, @BOOMeranGG, @aSemy, @thomasgalvin
-
-## Supported platforms
-All the code is written in Kotlin **common** module. This means that it can be built for each and every Kotlin native platform.
-However, to reduce the scope, ktoml now supports only the following platforms:
-- jvm
-- mingwx64
-- linuxx64
-- macosx64
-- macosArm64 (M1)
-- ios
-- iosSimulatorArm64
-- js (obviously only for ktoml-core). Note, that `js(LEGACY)` is [not supported](https://github.com/Kotlin/kotlinx.serialization/issues/1448)
-- wasmJs (obviously only for ktoml-core)
-- wasmWasi (obviously only for ktoml-core)
-
-Other platforms could be added later on the demand (just create a corresponding issue) or easily built by users on their machines.
-
-:globe_with_meridians: ktoml is built with Kotlin 2.4.21. JVM consumers are also tested with
-Kotlin 2.3.0, including that compiler's serialization plugin. The build compiler's patch version
-is not a consumer compiler requirement. See [compiler compatibility](BINARY_COMPATIBILITY.md#kotlin-compiler-compatibility).
-
-## TOML support
-
-The parser supports TOML 1.1, including multiline inline tables with trailing commas, `\xHH` and
-`\e` string escapes, and times with omitted seconds. Use `TomlInputConfig.compliant()` for strict
-TOML validation; the default configuration retains ktoml’s lenient extensions.
-
-## Current limitations
-:heavy_exclamation_mark: Please note, that TOML standard does not define Java-like types: `Char`, `Short`, etc. 
-You can check types that are supported in TOML standard [here](https://toml.io/en/v1.1.0#string).
-However, in Ktoml, our goal is to comprehensively support all primitive types offered by Kotlin.
-
-**General** \
-We are still developing and testing this library, so it has several limitations: \
-:white_check_mark: deserialization \
-:white_check_mark: serialization (with tree-related limitations)
-
-**Parsing and decoding** \
-:white_check_mark: Table sections (single and dotted) \
-:white_check_mark: Key-value pairs (single and dotted) \
-:white_check_mark: Long/Integer/Byte/Short types \
-:white_check_mark: Unsigned integer types \
-:white_check_mark: Double/Float types \
-:white_check_mark: Basic Strings \
-:white_check_mark: Literal Strings \
-:white_check_mark: Char type \
-:white_check_mark: Boolean type \
-:white_check_mark: Simple Arrays \
-:white_check_mark: Comments \
-:white_check_mark: Inline Tables \
-:white_check_mark: Offset Date-Time (to the stdlib `kotlin.time.Instant`, or `String` — no extra dependency) \
-:white_check_mark: Local Date-Time (to `LocalDateTime` of [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime), or `String`) \
-:white_check_mark: Local Date (to `LocalDate` of [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime), or `String`) \
-:white_check_mark: Local Time (to `LocalTime` of [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime), or `String`) \
-:white_check_mark: Multiline Strings \
-:white_check_mark: Arrays (including multiline and nested arrays) \
-:white_check_mark: Maps (for anonymous key-value pairs) \
-:white_check_mark: Nested Inline Tables \
-:white_check_mark: Array of Tables \
-:white_check_mark: Inline Array of Tables \
-:white_check_mark: Arrays of Different Types (parsed fine — every element keeps its own type in the AST, e.g. `x = [1, "a", true]`; they just can't map onto a single `List<E>`, so read the parsed AST directly or supply a custom `KSerializer` — see [`MixedTypeArrayDecodeTest`](ktoml-core/src/commonTest/kotlin/com/akuleshov7/ktoml/decoders/MixedTypeArrayDecodeTest.kt))
-
-See [API compatibility and migration](BINARY_COMPATIBILITY.md) before upgrading from 0.7.1,
-especially when using the AST, custom emitters, or `kotlinx-datetime`.
+@NightEule5, @bishiboosh, @Peanuuutz, @petertrr, @nulls, @Olivki, @edrd-f, @BOOMeranGG, @aSemy, @thomasgalvin, @gildor
 
 ## Dependency
 ktoml is hosted on [Maven Central](https://central.sonatype.com/artifact/com.akuleshov7/ktoml-core)
@@ -101,12 +37,12 @@ Add `ktoml-core` plus one optional I/O adapter when your application needs it:
 <dependency>
   <groupId>com.akuleshov7</groupId>
   <artifactId>ktoml-core</artifactId>
-  <version>&lt;version&gt;</version>
+  <version>0.8.0</version>
 </dependency>
 <dependency>
   <groupId>com.akuleshov7</groupId>
   <artifactId>ktoml-okio</artifactId>
-  <version>&lt;version&gt;</version>
+  <version>0.8.0</version>
 </dependency>
 ```
 
@@ -117,9 +53,9 @@ Use `ktoml-kotlinx-io` instead of `ktoml-okio` when your application uses kotlin
 <summary>Gradle Groovy</summary>
 
 ```groovy
-implementation 'com.akuleshov7:ktoml-core:<version>'
-implementation 'com.akuleshov7:ktoml-okio:<version>' // optional
-// implementation 'com.akuleshov7:ktoml-kotlinx-io:<version>' // optional alternative
+implementation 'com.akuleshov7:ktoml-core:0.8.0'
+implementation 'com.akuleshov7:ktoml-okio:0.8.0' // optional
+// implementation 'com.akuleshov7:ktoml-kotlinx-io:0.8.0' // optional alternative
 ```
 </details>
 
@@ -127,33 +63,15 @@ implementation 'com.akuleshov7:ktoml-okio:<version>' // optional
 <summary>Gradle Kotlin</summary>
 
 ```kotlin
-implementation("com.akuleshov7:ktoml-core:<version>")
-implementation("com.akuleshov7:ktoml-okio:<version>") // optional
-// implementation("com.akuleshov7:ktoml-kotlinx-io:<version>") // optional alternative
+implementation("com.akuleshov7:ktoml-core:0.8.0")
+implementation("com.akuleshov7:ktoml-okio:0.8.0") // optional
+// implementation("com.akuleshov7:ktoml-kotlinx-io:0.8.0") // optional alternative
 ```
 </details>
 
 `ktoml-core` has no Okio or kotlinx-io dependency. `ktoml-kotlinx-io` is experimental and currently uses
 kotlinx-io 0.8.2. The old
 `ktoml-source` and `ktoml-file` artifacts remain available as deprecated, Okio-backed compatibility APIs.
-
-### Date-times and `kotlinx-datetime` (opt-in)
-
-`ktoml-core` parses and validates all TOML date-times itself and does **not** depend on a date library.
-Out of the box:
-
-* **offset date-times** deserialize to the stdlib `kotlin.time.Instant`;
-* **any** date-time (offset, local date-time, local date, local time) can be deserialized into a `String`.
-
-To deserialize a **local** value into a `kotlinx.datetime` type (`LocalDate`, `LocalDateTime`,
-`LocalTime`), depend on [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime) directly (any
-recent version) — ktoml bridges to its serializers automatically.
-
-> **Migrating from earlier ktoml:** `ktoml-core` used to bring `kotlinx-datetime` in transitively;
-> now you depend on it explicitly only if you need it. If you have a `LocalDate`/`LocalDateTime`/
-> `LocalTime` field, your code will now fail to compile with `unresolved reference: LocalDate` until you
-> add `kotlinx-datetime` to your own dependencies. Projects with no date-times (or only offset
-> date-times / strings) need no changes and no longer ship `kotlinx-datetime`.
 
 ## How to use
 For basic string encoding and decoding, use
@@ -398,8 +316,7 @@ Toml(
         allowEmptyToml = true,
         // allow/prohibit default values during the deserialization, default is false
         ignoreDefaultValues = false,
-        // require nullable properties without a default value to be present in the input, default false
-        // (a missing one is decoded as null, see "Null values" below)
+        // require nullable properties without a default to be present (see the Q&A on null values)
         explicitNulls = false,
     ),
     outputConfig = TomlOutputConfig(
@@ -415,32 +332,6 @@ Toml(
     tomlString
 )
 ```
-
-#### Null values
-TOML has no null value. By default, ktoml writes a null property by leaving it out (`ignoreNullValues = true`),
-and reads a missing property as `null` when it is nullable and has no default value. So a class like
-`data class A(val b: A?)` round-trips through `Toml.encodeToString` and `Toml.decodeFromString`, including in
-compliant mode:
-
-| Property                    | Key missing in the input                       | `a = null` in the input (lenient mode only) |
-|-----------------------------|------------------------------------------------|---------------------------------------------|
-| `val a: String?`            | `null`                                         | `null`                                      |
-| `val a: String? = "x"`      | `"x"` (the default)                            | `null`                                      |
-| `val a: String`             | error: missing required property               | error: null value for a non-null type       |
-| `val a: String = "x"`       | `"x"` (the default)                            | error: null value for a non-null type       |
-
-* Set `TomlInputConfig(explicitNulls = true)` to require every property without a default value, nullable or not.
-  `ignoreDefaultValues = true` also requires every property.
-* kotlinx.serialization does not tell formats about `@Required`: `@Required val a: String? = "x"` looks exactly like
-  `val a: String?`, so a missing key is decoded as `null`, not as an error. Use `explicitNulls = true` if you rely
-  on `@Required` for nullable properties.
-* A null property with a **non-null default** does not survive a round trip: `A(a = null)` for
-  `val a: String? = "x"` is written without `a` and read back as `"x"`. Prefer `= null` as the default of nullable
-  properties. Outside compliant mode, `ignoreNullValues = false` writes `a = null` instead.
-* A null array element or map value cannot be left out without changing the data. The default configuration writes
-  `null`, which ktoml reads back (unless `allowNullValues = false` on input), but other TOML tools reject it.
-  `TomlOutputConfig.compliant()` (or `allowNullValues = false`) fails with an encoding error instead of producing
-  invalid TOML.
 
 ## How ktoml works: examples
 :heavy_exclamation_mark: You can check how below examples work in [decoding ReadMeExampleTest](https://github.com/orchestr7/ktoml/blob/main/ktoml-core/src/commonTest/kotlin/com/akuleshov7/ktoml/decoders/ReadMeExampleTest.kt) and [encoding ReadMeExampleTest](https://github.com/orchestr7/ktoml/blob/main/ktoml-core/src/commonTest/kotlin/com/akuleshov7/ktoml/encoders/ReadMeExampleTest.kt).
@@ -673,7 +564,106 @@ Toml.encodeToString<MyClass>(/* your encoded object */)
 ```
 </details>
 
+## TOML support
+
+The parser supports TOML 1.1, including multiline inline tables with trailing commas, `\xHH` and
+`\e` string escapes, and times with omitted seconds. Use `TomlInputConfig.compliant()` for strict
+TOML validation; the default configuration retains ktoml’s lenient extensions.
+
+## Current limitations
+:heavy_exclamation_mark: Please note, that TOML standard does not define Java-like types: `Char`, `Short`, etc.
+You can check types that are supported in TOML standard [here](https://toml.io/en/v1.1.0#string).
+However, in Ktoml, our goal is to comprehensively support all primitive types offered by Kotlin.
+
+**General** \
+We are still developing and testing this library, so it has several limitations: \
+:white_check_mark: deserialization \
+:white_check_mark: serialization (with tree-related limitations)
+
+**Parsing and decoding** \
+:white_check_mark: Table sections (single and dotted) \
+:white_check_mark: Key-value pairs (single and dotted) \
+:white_check_mark: Long/Integer/Byte/Short types \
+:white_check_mark: Unsigned integer types \
+:white_check_mark: Double/Float types \
+:white_check_mark: Basic Strings \
+:white_check_mark: Literal Strings \
+:white_check_mark: Char type \
+:white_check_mark: Boolean type \
+:white_check_mark: Simple Arrays \
+:white_check_mark: Comments \
+:white_check_mark: Inline Tables \
+:white_check_mark: Offset Date-Time (to the stdlib `kotlin.time.Instant`, or `String` — no extra dependency) \
+:white_check_mark: Local Date-Time (to `LocalDateTime` of [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime), or `String`) \
+:white_check_mark: Local Date (to `LocalDate` of [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime), or `String`) \
+:white_check_mark: Local Time (to `LocalTime` of [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime), or `String`) \
+:white_check_mark: Multiline Strings \
+:white_check_mark: Arrays (including multiline and nested arrays) \
+:white_check_mark: Maps (for anonymous key-value pairs) \
+:white_check_mark: Nested Inline Tables \
+:white_check_mark: Array of Tables \
+:white_check_mark: Inline Array of Tables \
+:white_check_mark: Arrays of Different Types (parsed fine — every element keeps its own type in the AST, e.g. `x = [1, "a", true]`; they just can't map onto a single `List<E>`, so read the parsed AST directly or supply a custom `KSerializer` — see [`MixedTypeArrayDecodeTest`](ktoml-core/src/commonTest/kotlin/com/akuleshov7/ktoml/decoders/MixedTypeArrayDecodeTest.kt))
+
+See [API compatibility and migration](BINARY_COMPATIBILITY.md) before upgrading from 0.7.1,
+especially when using the AST, custom emitters, or `kotlinx-datetime`.
+
+## Supported platforms
+All the code is written in Kotlin **common** module. This means that it can be built for each and every Kotlin native platform.
+However, to reduce the scope, ktoml now supports only the following platforms:
+- jvm
+- mingwx64
+- linuxx64
+- macosx64 (will be deprecated)
+- macosArm64 (M1)
+- ios
+- iosSimulatorArm64
+- js (obviously only for ktoml-core). Note, that `js(LEGACY)` is [not supported](https://github.com/Kotlin/kotlinx.serialization/issues/1448)
+- wasmJs (obviously only for ktoml-core)
+- wasmWasi (obviously only for ktoml-core)
+
+Other platforms could be added later on the demand (just create a corresponding issue) or easily built by users on their machines.
+
+:globe_with_meridians: ktoml is built with Kotlin 2.4.21. JVM consumers are also tested with
+Kotlin 2.3.0, including that compiler's serialization plugin. The build compiler's patch version
+is not a consumer compiler requirement. See [compiler compatibility](BINARY_COMPATIBILITY.md#kotlin-compiler-compatibility).
+
 ## Q&A
+
+<details>
+<summary>What's about kotlinx-datetime?</summary>
+
+Add [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime) as a direct dependency only if
+your fields use `LocalDate`, `LocalDateTime`, or `LocalTime`. `ktoml-core` no longer includes it
+transitively but still uses its serializers automatically.
+
+`ktoml-core` parses and validates all TOML dates and times without extra dependencies. You can
+decode any of them as a `String`. Offset date-times can also be decoded as `kotlin.time.Instant`.
+</details>
+
+<details>
+<summary>How does ktoml handle null values and missing keys?</summary>
+
+TOML has no `null` literal. By default, ktoml omits null properties (`ignoreNullValues = true`).
+A missing nullable property without a default decodes to `null`, even in compliant mode.
+
+| Property               | Missing key        | `a = null` (lenient mode only) |
+|------------------------|--------------------|--------------------------------|
+| `val a: String?`       | `null`             | `null`                         |
+| `val a: String? = "x"` | `"x"`              | `null`                         |
+| `val a: String`        | Missing key error  | Null value error               |
+| `val a: String = "x"`  | `"x"`              | Null value error               |
+
+* **Required keys.** Set `TomlInputConfig(explicitNulls = true)` to require every property without
+  a default. This also enforces `@Required` on nullable properties, which otherwise decode to
+  `null` when missing, even with a default. On input, `ignoreDefaultValues = true` requires every key.
+* **Preserving nulls.** If `a` defaults to `"x"`, an omitted `null` reads back as `"x"`.
+  Prefer `= null` for nullable properties. In lenient mode, set `ignoreNullValues = false`
+  to write `a = null`.
+* **Arrays and maps.** By default, ktoml reads and writes null array elements and map values
+  using the nonstandard literal `null`. With `allowNullValues = false` (as in compliant mode),
+  the decoder rejects `null` and the encoder throws `TomlEncodingException`.
+</details>
 
 <details>
 <summary>How can I read a single value without a data class?</summary>
