@@ -6,6 +6,7 @@ import com.akuleshov7.ktoml.TomlElement
 import com.akuleshov7.ktoml.TomlElementKind
 import com.akuleshov7.ktoml.TomlInputConfig
 import com.akuleshov7.ktoml.annotations.InternalKtomlApi
+import com.akuleshov7.ktoml.exceptions.IllegalTypeException
 import com.akuleshov7.ktoml.tree.nodes.TomlFile
 import com.akuleshov7.ktoml.tree.nodes.TomlInlineTable
 import com.akuleshov7.ktoml.tree.nodes.TomlKeyValue
@@ -151,20 +152,37 @@ public class TomlArrayDecoder internal constructor(
     override fun decodeKeyValue(): TomlKeyValue = throw NotImplementedError("Method `decodeKeyValue`" +
             " should never be called for TomlArrayDecoder, because it is a more complex structure")
 
-    override fun decodeString(): String = currentElementDecoder.decodeString()
-    override fun decodeInt(): Int = currentElementDecoder.decodeInt()
-    override fun decodeLong(): Long = currentElementDecoder.decodeLong()
-    override fun decodeShort(): Short = currentElementDecoder.decodeShort()
-    override fun decodeByte(): Byte = currentElementDecoder.decodeByte()
-    override fun decodeDouble(): Double = currentElementDecoder.decodeDouble()
-    override fun decodeFloat(): Float = currentElementDecoder.decodeFloat()
-    override fun decodeBoolean(): Boolean = currentElementDecoder.decodeBoolean()
-    override fun decodeChar(): Char = currentElementDecoder.decodeChar()
-    override fun decodeEnum(enumDescriptor: SerialDescriptor): Int = currentElementDecoder.decodeEnum(enumDescriptor)
+    /**
+     * Returns the decoder for the current scalar element. When that element is itself an array (e.g. `[1, [2]]`)
+     * but the deserializer expects a scalar at this position, decoding would otherwise delegate to a nested
+     * [TomlArrayDecoder] that was never initialized and fail with an internal error, so throw a clear type
+     * error instead. Nested arrays decoded into nested collections go through [beginStructure] instead.
+     */
+    private fun scalarDecoder(): TomlAbstractDecoder {
+        if (currentPrimitiveElementOfArray is TomlArray) {
+            throw IllegalTypeException(
+                "Expected a scalar at index ${nextElementIndex - 1} in array <${rootNode.key.last()}>, " +
+                        "but found a nested array.",
+                rootNode.lineNo,
+            )
+        }
+        return currentElementDecoder
+    }
+
+    override fun decodeString(): String = scalarDecoder().decodeString()
+    override fun decodeInt(): Int = scalarDecoder().decodeInt()
+    override fun decodeLong(): Long = scalarDecoder().decodeLong()
+    override fun decodeShort(): Short = scalarDecoder().decodeShort()
+    override fun decodeByte(): Byte = scalarDecoder().decodeByte()
+    override fun decodeDouble(): Double = scalarDecoder().decodeDouble()
+    override fun decodeFloat(): Float = scalarDecoder().decodeFloat()
+    override fun decodeBoolean(): Boolean = scalarDecoder().decodeBoolean()
+    override fun decodeChar(): Char = scalarDecoder().decodeChar()
+    override fun decodeEnum(enumDescriptor: SerialDescriptor): Int = scalarDecoder().decodeEnum(enumDescriptor)
     override fun <T> decodeSerializableValue(deserializer: DeserializationStrategy<T>): T = if (
         deserializer.isDateTime() || deserializer.isUnsigned()
     ) {
-        currentElementDecoder.decodeSerializableValue(deserializer)
+        scalarDecoder().decodeSerializableValue(deserializer)
     } else {
         super<TomlAbstractDecoder>.decodeSerializableValue(deserializer)
     }
