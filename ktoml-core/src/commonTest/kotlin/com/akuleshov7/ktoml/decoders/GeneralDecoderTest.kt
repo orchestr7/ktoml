@@ -2,6 +2,7 @@ package com.akuleshov7.ktoml.decoders
 
 import com.akuleshov7.ktoml.Toml
 import com.akuleshov7.ktoml.TomlInputConfig
+import com.akuleshov7.ktoml.exceptions.IllegalTypeException
 import com.akuleshov7.ktoml.exceptions.InvalidEnumValueException
 import com.akuleshov7.ktoml.exceptions.MissingRequiredPropertyException
 import com.akuleshov7.ktoml.exceptions.ParseException
@@ -12,6 +13,8 @@ import kotlinx.serialization.decodeFromString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @ExperimentalSerializationApi
 class GeneralDecoderTest {
@@ -474,5 +477,40 @@ class GeneralDecoderTest {
         assertFailsWith<MissingRequiredPropertyException> {
             Toml.decodeFromString<SameNameNestedValueWrapper>("bool = true")
         }
+    }
+
+    @Serializable
+    data class OptionalNestedValueWrapper(val s: Short, val bool: OptionalNestedBool)
+
+    @Serializable
+    data class OptionalNestedBool(val a: Boolean = false)
+
+    // https://github.com/orchestr7/ktoml/issues/172: a scalar given for a nested class must be reported
+    // against that nested class, never as an unknown sibling key such as `s`.
+    @Test
+    fun primitiveValueForNestedObjectPointsToNestedClass() {
+        val inputs = listOf("s = 5\nbool = true", "bool = true\ns = 5")
+        val formats = listOf(Toml, Toml(TomlInputConfig(ignoreUnknownNames = true)))
+        for (input in inputs) {
+            for (format in formats) {
+                val error = assertFailsWith<MissingRequiredPropertyException> {
+                    format.decodeFromString<NestedValueWrapper>(input)
+                }
+                val message = error.message.orEmpty()
+                assertTrue(message.contains("<a>"), message)
+                assertTrue(message.contains(NestedBool.serializer().descriptor.serialName), message)
+                assertFalse(message.contains("<s>"), message)
+            }
+
+            val typeError = assertFailsWith<IllegalTypeException> {
+                Toml.decodeFromString<OptionalNestedValueWrapper>(input)
+            }
+            assertTrue(typeError.message.orEmpty().contains("Expected type TABLE for key \"bool\""), typeError.message)
+        }
+
+        assertEquals(
+            NestedValueWrapper(5, NestedBool(true)),
+            Toml.decodeFromString<NestedValueWrapper>("s = 5\n[bool]\na = true"),
+        )
     }
 }

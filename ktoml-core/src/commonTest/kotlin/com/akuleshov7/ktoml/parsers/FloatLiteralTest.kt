@@ -12,6 +12,16 @@ class FloatLiteralTest {
     private val format = Toml(TomlInputConfig.compliant())
 
     @Test
+    fun longIntegerPartOfFloatDoesNotOverflowStackRegression() {
+        // A normal parse error for an out-of-range number would be acceptable; a VM error is not.
+        try {
+            format.tomlParser.parseString("x = 1" + "0".repeat(10_000) + ".0")
+        } catch (expected: ParseException) {
+            // Numeric range policy is separate from this stack-safety check.
+        }
+    }
+
+    @Test
     fun longFractionDoesNotOverflowStack() {
         val input = "x = 1." + "0".repeat(10_000)
         assertEquals(mapOf("x" to 1.0), format.decodeFromString<Map<String, Double>>(input))

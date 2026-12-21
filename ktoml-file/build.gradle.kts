@@ -1,6 +1,4 @@
-import com.akuleshov7.buildutils.configureSigning
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest
 
 plugins {
     kotlin("multiplatform")
@@ -44,7 +42,7 @@ kotlin {
                 api(project(":ktoml-core"))
                 api(project(":ktoml-source"))
                 implementation("com.squareup.okio:okio:${Versions.OKIO}")
-                implementation("org.jetbrains.kotlin:kotlin-stdlib:${Versions.KOTLIN}")
+                implementation("org.jetbrains.kotlin:kotlin-stdlib:${Versions.KOTLIN_STDLIB}")
                 implementation(project(":ktoml-okio"))
             }
         }
@@ -59,16 +57,10 @@ kotlin {
         val jvmTest by getting {
             dependencies {
                 implementation(kotlin("test-junit5"))
-                implementation("org.junit.jupiter:junit-jupiter-engine:5.14.1")
+                implementation("org.junit.jupiter:junit-jupiter-engine:${Versions.JUNIT}")
             }
         }
     }
-}
-
-configureSigning()
-
-tasks.withType<KotlinJvmTest> {
-    useJUnitPlatform()
 }
 
 // ios tests on github are behaving differently than locally - as github moves resources to a different directory

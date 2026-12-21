@@ -1,6 +1,4 @@
-import com.akuleshov7.buildutils.configureSigning
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest
 
 plugins {
     kotlin("multiplatform")
@@ -45,7 +43,7 @@ kotlin {
                 api("org.jetbrains.kotlinx:kotlinx-serialization-core:${Versions.SERIALIZATION}")
                 api("com.squareup.okio:okio:${Versions.OKIO}")
                 api(project(":ktoml-core"))
-                implementation("org.jetbrains.kotlin:kotlin-stdlib:${Versions.KOTLIN}")
+                implementation("org.jetbrains.kotlin:kotlin-stdlib:${Versions.KOTLIN_STDLIB}")
                 implementation(project(":ktoml-okio"))
             }
         }
@@ -60,14 +58,8 @@ kotlin {
         val jvmTest by getting {
             dependencies {
                 implementation(kotlin("test-junit5"))
-                implementation("org.junit.jupiter:junit-jupiter-engine:5.14.1")
+                implementation("org.junit.jupiter:junit-jupiter-engine:${Versions.JUNIT}")
             }
         }
     }
-}
-
-configureSigning()
-
-tasks.withType<KotlinJvmTest> {
-    useJUnitPlatform()
 }

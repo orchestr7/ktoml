@@ -1,6 +1,7 @@
 package com.akuleshov7.ktoml.decoders.tables
 
 import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.TomlInputConfig
 import com.akuleshov7.ktoml.decoders.ReadMeExampleTest
 import com.akuleshov7.ktoml.exceptions.ParseException
 import kotlinx.serialization.SerialName
@@ -11,6 +12,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class InlineTableDecoderTest {
+    private val format = Toml(TomlInputConfig.compliant())
+
     @Serializable
     data class GradleExample(val plugins: ListOfInlines)
 
@@ -298,5 +301,32 @@ class InlineTableDecoderTest {
         """.trimMargin()
 
         assertEquals(Root(Outer(Inner(1))), Toml.decodeFromString<Root>(test))
+    }
+
+    @Serializable
+    private data class Text(val s: String)
+
+    @Serializable
+    private data class TextTable(val a: Text)
+
+    @Test
+    fun evenBackslashesBeforeClosingQuoteRegression() {
+        for (count in listOf(2, 4, 6)) {
+            val source = "a = { s = \"" + "\\".repeat(count) + "\" } # trailing comment"
+            val expected = TextTable(Text("\\".repeat(count / 2)))
+            assertEquals(expected, format.decodeFromString<TextTable>(source))
+        }
+    }
+
+    @Test
+    fun quoteRunsAndLiteralBackslashesInInlineTablesRegression() {
+        for (quote in listOf('"', '\'')) {
+            for (extra in 0..2) {
+                val source = "a = { s = " + quote.toString().repeat(6 + extra) + " }"
+                val expected = TextTable(Text(quote.toString().repeat(extra)))
+                assertEquals(expected, format.decodeFromString<TextTable>(source))
+            }
+        }
+        assertEquals(TextTable(Text("\\")), format.decodeFromString<TextTable>("a = { s = '\\' }"))
     }
 }

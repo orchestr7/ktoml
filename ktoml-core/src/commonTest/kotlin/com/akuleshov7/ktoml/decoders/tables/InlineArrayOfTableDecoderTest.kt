@@ -1,12 +1,15 @@
 package com.akuleshov7.ktoml.decoders.tables
 
 import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.TomlInputConfig
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class InlineArrayOfTableDecoderTest {
+    private val format = Toml(TomlInputConfig.compliant())
+
     @Serializable
     data class Option(
         val name: String,
@@ -207,5 +210,28 @@ class InlineArrayOfTableDecoderTest {
             ),
             Toml.decodeFromString<Commands>(toml),
         )
+    }
+
+    @Serializable
+    private data class NestedPoint(val x: Int)
+
+    @Serializable
+    private data class NestedPoints(val points: List<List<NestedPoint>>)
+
+    @Test
+    fun decodeInlineTablesInNestedArraysAsObjectsRegression() {
+        val input = "points = [[{ x = 1 }], [{ x = 2 }, { x = 3 }]]"
+        val expected = NestedPoints(listOf(listOf(NestedPoint(1)), listOf(NestedPoint(2), NestedPoint(3))))
+        assertEquals(expected, format.decodeFromString<NestedPoints>(input))
+    }
+
+    @Serializable
+    private data class MappedPoints(val points: List<List<Map<String, Int>>>)
+
+    @Test
+    fun decodeInlineTablesInNestedArraysAsMapsRegression() {
+        val input = "points = [[{ x = 1 }]]"
+        val expected = MappedPoints(listOf(listOf(mapOf("x" to 1))))
+        assertEquals(expected, format.decodeFromString<MappedPoints>(input))
     }
 }

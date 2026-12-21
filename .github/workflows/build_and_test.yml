@@ -8,10 +8,6 @@ on:
 
 env:
   GRADLE_OPTS: -Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.welcome=never
-  PGP_SEC: ${{ secrets.PGP_SEC }}
-  PGP_PASSWORD: ${{ secrets.PGP_PASSWORD }}
-  SONATYPE_USER: ${{ secrets.SONATYPE_USER }}
-  SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
 
 jobs:
   build_and_test_with_code_coverage:
@@ -23,57 +19,49 @@ jobs:
 
     steps:
       # actions/checkout v1.* is needed for correct codecov upload, see https://github.com/actions/checkout/issues/237 for details
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # toml-test compliance suite lives in a git submodule; fetch it so the tests can run
           submodules: recursive
       # ensure that gradle wrapper files in repository are valid by checking checksums
-      - uses: gradle/actions/wrapper-validation@v5
+      - uses: gradle/actions/wrapper-validation@v6
       - name: Set up JDK 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: 21
+          java-version: 27
       - name: Cache konan
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.konan
           key: ${{ runner.os }}-gradle-konan
           restore-keys: |
             ${{ runner.os }}-gradle-konan
-      - name: Gradle build with remote cache
+      - name: Verify API and build with remote cache
         uses: burrunan/gradle-cache-action@v3
         with:
           arguments: |
+            apiCheck
             build
             -x detekt
           properties: |
             org.gradle.caching=true
+            apiStrictKlibValidation=true
+            kotlin.native.enableKlibsCrossCompilation=true
           gradle-version: wrapper
           # additional files to calculate key for dependency cache
           gradle-dependencies-cache-key: |
             buildSrc/**/Versions.kt
       - name: Upload gradle reports
         if: ${{ always() }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: gradle-reports-${{ matrix.os }}
           path: '**/build/reports/'
       - name: Code coverage report
         #if: ${{ runner.os == 'Linux' }}
         if: ${{ false }}
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           flags: unittests
           fail_ci_if_error: true # optional (default = false)
-      - name: 'Publish a snapshot'
-        id: publish
-        if: ${{ github.event_name == 'push' && github.ref_type == 'branch' && github.ref == 'refs/heads/main' }}
-        uses: gradle/gradle-build-action@v3
-        with:
-          gradle-version: wrapper
-          arguments: |
-            publish
-            -Preckon.stage=snapshot
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
