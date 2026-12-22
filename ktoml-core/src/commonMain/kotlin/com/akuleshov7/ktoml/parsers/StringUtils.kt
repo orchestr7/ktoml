@@ -57,13 +57,9 @@ internal fun String.splitKeyToTokens(lineNo: Int): List<String> {
 internal fun String.trimSingleQuotes(): String = trimSymbols(this, "'", "'")
 
 /**
- * If this multiline string starts and end with triple quotes(''') - will return the string with
- * quotes and newline removed.
- * Otherwise, returns this string.
- *
- * @return string with the result
+ * @return the string without its delimiters and the optional newline immediately after the opening delimiter.
  */
-internal fun String.trimMultilineLiteralQuotes(): String = trimMultilineQuotes("'''")
+internal fun String.trimMultilineLiteralQuotes(): String = removeSurrounding("'''")
     .removePrefix(newLineChar().toString())
 
 /**
@@ -199,13 +195,9 @@ internal fun String.parseKeyName(lineNo: Int): String = when {
 }
 
 /**
- * If this multiline string starts and end with triple quotes(""") - will return the string with
- * quotes and newline removed.
- * Otherwise, returns this string.
- *
- * @return string with the result
+ * @return the string without its delimiters and the optional newline immediately after the opening delimiter.
  */
-internal fun String.trimMultilineQuotes(): String = trimMultilineQuotes("\"\"\"")
+internal fun String.trimMultilineQuotes(): String = removeSurrounding("\"\"\"")
     .removePrefix(newLineChar().toString())
 
 /**
@@ -595,32 +587,6 @@ private fun String.lineBreakLengthAt(index: Int): Int = when {
     this[index] == '\r' && index + 1 < length && this[index + 1] == '\n' -> 2
     this[index] == '\r' || this[index] == '\n' -> 1
     else -> 0
-}
-
-private fun String.trimMultilineQuotes(quotes: String): String {
-    // if a suffix is a separator on a separate string, we need to trim whitespaces for a better user experience
-    // name = '''
-    // this is a "literal" multiline
-    // string
-    // <these whitespaces also should be removed>'''
-    if (this.startsWith(quotes) && this.endsWith(quotes)) {
-        val trimmedStr = this.removePrefix(quotes).removeSuffix(quotes)
-        val lastNewLine = trimmedStr.lastIndexOf(newLineChar())
-        if (lastNewLine != -1 &&
-                // if there are only spaces after a new line - we can trim them
-                // (this means that closing quotes were on a separate line):
-                // """
-                // aaa
-                // """
-                trimmedStr.removePrefix(newLineChar().toString()).substring(lastNewLine).all { it == ' ' }) {
-            return trimmedStr.substring(0, lastNewLine + 1)
-        }
-        // we haven't found newlines (weird) or have found, but quotes are not on a separate line:
-        // """
-        // aaa """ <- in this case nothing to remove
-        return trimmedStr
-    }
-    return this
 }
 
 private fun trimSymbols(
