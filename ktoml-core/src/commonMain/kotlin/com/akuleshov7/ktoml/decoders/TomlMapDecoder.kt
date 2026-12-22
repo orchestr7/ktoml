@@ -157,7 +157,7 @@ public class TomlMapDecoder private constructor(
             } else {
                 decodeTomlTable(processedNode, deserializer)
             }
-            else -> throw InternalDecodingException("Trying to decode ${processedNode.prettyStr()} with TomlMapDecoder, " +
+            else -> throw InternalDecodingException("Trying to decode ${processedNode.treeDump()} with TomlMapDecoder, " +
                     "but faced an unknown type of Node")
         }
     }

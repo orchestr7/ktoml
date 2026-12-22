@@ -144,7 +144,7 @@ fun testTable(
 ) {
     val file = Toml(inputConfig, outputConfig).tomlParser.parseString(expected)
 
-    file.prettyPrint()
+    println(file.treeDump())
 
     assertEquals(
         expected,

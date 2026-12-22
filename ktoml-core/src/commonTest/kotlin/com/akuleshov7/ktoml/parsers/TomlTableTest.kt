@@ -29,7 +29,7 @@ class TomlTableTest {
         """.trimIndent()
 
         val parsedToml = Toml.tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals( 3, parsedToml.children.single().children.size)
     }
 
@@ -44,7 +44,7 @@ class TomlTableTest {
             """.trimIndent()
 
         val parsedToml = Toml.tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         assertEquals("""
             | - TomlFile (rootNode)
@@ -52,9 +52,9 @@ class TomlTableTest {
             |         - TomlStubEmptyNode (technical_node)
             |         - TomlTable ([a.b])
             |             - TomlStubEmptyNode (technical_node)
-            |         - TomlKeyValuePrimitive (c=3)
+            |         - TomlKeyValuePrimitive (c = 3)
             |
-        """.trimMargin(), parsedToml.prettyStr())
+        """.trimMargin(), parsedToml.treeDump())
 
     }
 
@@ -83,30 +83,30 @@ class TomlTableTest {
         """.trimIndent()
 
         val parsedToml = Toml.tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals(
             """
                 | - TomlFile (rootNode)
                 |     - TomlTable ([a])
-                |         - TomlKeyValuePrimitive (name=1)
+                |         - TomlKeyValuePrimitive (name = 1)
                 |         - TomlTable ([a.b])
-                |             - TomlKeyValuePrimitive (name=2)
+                |             - TomlKeyValuePrimitive (name = 2)
                 |     - TomlTable ([c])
                 |         - TomlTable ([c.a])
                 |             - TomlTable ([c.a.b])
-                |                 - TomlKeyValuePrimitive (name=3)
+                |                 - TomlKeyValuePrimitive (name = 3)
                 |                 - TomlTable ([c.a.b.a])
                 |                     - TomlTable ([c.a.b.a.b])
                 |                         - TomlTable ([c.a.b.a.b.c])
-                |                             - TomlKeyValuePrimitive (test=3)
-                |         - TomlKeyValuePrimitive (name=5)
+                |                             - TomlKeyValuePrimitive (test = 3)
+                |         - TomlKeyValuePrimitive (name = 5)
                 |     - TomlTable (["a.b.c"])
                 |         - TomlTable (["a.b.c".a])
                 |             - TomlTable (["a.b.c".a."a.b.c"])
-                |                 - TomlKeyValuePrimitive (d=10)
+                |                 - TomlKeyValuePrimitive (d = 10)
                 |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -117,7 +117,7 @@ class TomlTableTest {
         """.trimIndent()
 
         val parsedToml = Toml.tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
     }
 
     @Test
@@ -138,12 +138,12 @@ class TomlTableTest {
             """
                 | - TomlFile (rootNode)
                 |     - TomlTable ([table])
-                |         - TomlKeyValuePrimitive (simple=1)
+                |         - TomlKeyValuePrimitive (simple = 1)
                 |         - TomlTable ([table.item])
-                |             - TomlKeyValuePrimitive (simple=2)
+                |             - TomlKeyValuePrimitive (simple = 2)
                 |
                """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 

@@ -520,6 +520,8 @@ public abstract class com/akuleshov7/ktoml/tree/nodes/TomlNode {
 	public static synthetic fun prettyStr$default (Lcom/akuleshov7/ktoml/tree/nodes/TomlNode;ZILjava/lang/Object;)Ljava/lang/String;
 	public fun setParent (Lcom/akuleshov7/ktoml/tree/nodes/TomlNode;)V
 	public fun toString ()Ljava/lang/String;
+	public final fun treeDump (Z)Ljava/lang/String;
+	public static synthetic fun treeDump$default (Lcom/akuleshov7/ktoml/tree/nodes/TomlNode;ZILjava/lang/Object;)Ljava/lang/String;
 	public abstract fun write (Lcom/akuleshov7/ktoml/writers/TomlEmitter;Lcom/akuleshov7/ktoml/TomlOutputConfig;)V
 	public static synthetic fun write$default (Lcom/akuleshov7/ktoml/tree/nodes/TomlNode;Lcom/akuleshov7/ktoml/writers/TomlEmitter;Lcom/akuleshov7/ktoml/TomlOutputConfig;ILjava/lang/Object;)V
 	protected final fun writeChildComments (Lcom/akuleshov7/ktoml/writers/TomlEmitter;Lcom/akuleshov7/ktoml/tree/nodes/TomlNode;)V

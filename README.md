@@ -293,7 +293,7 @@ import com.akuleshov7.ktoml.TomlConfig
 /* ========= */
 var tomlAST = TomlParser(TomlInputConfig()).parseStringsToTomlTree(/* list with toml strings */)
 tomlAST = TomlParser(TomlInputConfig()).parseString(/* the string that you want to parse */)
-tomlAST.prettyPrint()
+println(tomlAST.treeDump())
 ```
 </details>
 

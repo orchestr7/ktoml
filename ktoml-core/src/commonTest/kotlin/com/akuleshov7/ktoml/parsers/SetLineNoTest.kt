@@ -35,25 +35,25 @@ class SetLineNoTest {
         """.trimIndent()
         val parsedToml = Toml.tomlParser.parseString(string)
 
-        parsedToml.prettyPrint(true)
+        println(parsedToml.treeDump(true))
         assertEquals(
             """
                  | - TomlFile (rootNode)[line:0]
                  |     - TomlTable ([a])[line:4]
-                 |         - TomlKeyValuePrimitive (test=1)[line:6]
+                 |         - TomlKeyValuePrimitive (test = 1)[line:6]
                  |         - TomlTable ([[a.b]])[line:10]
                  |             - TomlArrayOfTablesElement (technical_node)[line:10]
-                 |                 - TomlKeyValuePrimitive (test=1)[line:11]
-                 |                 - TomlKeyValuePrimitive (mlls='''
-                 |      1
-                 |      2
-                 |      3
-                 |
-                 |''')[line:13]
-                 |                 - TomlKeyValueArray (mla=[ "a", "b", "c" ])[line:19]
+                 |                 - TomlKeyValuePrimitive (test = 1)[line:11]
+                 |                 - TomlKeyValuePrimitive (mlls = '''
+                 |                 |       1
+                 |                 |       2
+                 |                 |       3
+                 |                 |
+                 |                 | ''')[line:13]
+                 |                 - TomlKeyValueArray (mla = [ "a", "b", "c" ])[line:19]
                  |
             """.trimMargin(),
-            parsedToml.prettyStr(true)
+            parsedToml.treeDump(true)
         )
     }
 
@@ -67,20 +67,20 @@ class SetLineNoTest {
                 "3" +
                 "'''"
         val parsedToml = Toml.tomlParser.parseString(string)
-        parsedToml.prettyPrint(true)
+        println(parsedToml.treeDump(true))
 
         assertEquals(
             """
                  | - TomlFile (rootNode)[line:0]
-                 |     - TomlKeyValuePrimitive (mlls='''
-                 |1
-                 |
-                 |2
-                 |3
-                 |''')[line:3]
+                 |     - TomlKeyValuePrimitive (mlls = '''
+                 |     | 1
+                 |     |
+                 |     | 2
+                 |     | 3
+                 |     | ''')[line:3]
                  |
             """.trimMargin(),
-            parsedToml.prettyStr(true)
+            parsedToml.treeDump(true)
         )
     }
 }
