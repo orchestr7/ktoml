@@ -52,6 +52,13 @@ public open class Toml(
     @InternalKtomlApi
     public val tomlWriter: TomlWriter = TomlWriter(outputConfig)
 
+    // read access for the `Toml(from) { }` builder, which is not a subclass
+    @Suppress("CUSTOM_GETTERS_SETTERS")
+    internal val currentInputConfig: TomlInputConfig get() = inputConfig
+
+    @Suppress("CUSTOM_GETTERS_SETTERS")
+    internal val currentOutputConfig: TomlOutputConfig get() = outputConfig
+
     // ================== basic overrides ===============
 
     /**

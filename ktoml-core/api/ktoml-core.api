@@ -27,6 +27,18 @@ public class com/akuleshov7/ktoml/Toml : kotlinx/serialization/StringFormat {
 public final class com/akuleshov7/ktoml/Toml$Default : com/akuleshov7/ktoml/Toml {
 }
 
+public final class com/akuleshov7/ktoml/TomlBuilder {
+	public final fun getSerializersModule ()Lkotlinx/serialization/modules/SerializersModule;
+	public final fun input (Lkotlin/jvm/functions/Function1;)V
+	public final fun output (Lkotlin/jvm/functions/Function1;)V
+	public final fun setSerializersModule (Lkotlinx/serialization/modules/SerializersModule;)V
+}
+
+public final class com/akuleshov7/ktoml/TomlBuilderKt {
+	public static final fun Toml (Lcom/akuleshov7/ktoml/Toml;Lkotlin/jvm/functions/Function1;)Lcom/akuleshov7/ktoml/Toml;
+	public static synthetic fun Toml$default (Lcom/akuleshov7/ktoml/Toml;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/akuleshov7/ktoml/Toml;
+}
+
 public abstract interface class com/akuleshov7/ktoml/TomlDecoder : kotlinx/serialization/encoding/CompositeDecoder, kotlinx/serialization/encoding/Decoder {
 	public abstract fun decodeTomlElement ()Lcom/akuleshov7/ktoml/TomlElement;
 	public abstract fun getToml ()Lcom/akuleshov7/ktoml/Toml;
@@ -111,6 +123,25 @@ public final class com/akuleshov7/ktoml/TomlInputConfig$Companion {
 	public static synthetic fun compliant$default (Lcom/akuleshov7/ktoml/TomlInputConfig$Companion;ZZILjava/lang/Object;)Lcom/akuleshov7/ktoml/TomlInputConfig;
 }
 
+public final class com/akuleshov7/ktoml/TomlInputConfigBuilder {
+	public final fun getAllowEmptyToml ()Z
+	public final fun getAllowEmptyValues ()Z
+	public final fun getAllowEscapedQuotesInLiteralStrings ()Z
+	public final fun getAllowNullValues ()Z
+	public final fun getAllowTableRedefinition ()Z
+	public final fun getExplicitNulls ()Z
+	public final fun getIgnoreDefaultValues ()Z
+	public final fun getIgnoreUnknownNames ()Z
+	public final fun setAllowEmptyToml (Z)V
+	public final fun setAllowEmptyValues (Z)V
+	public final fun setAllowEscapedQuotesInLiteralStrings (Z)V
+	public final fun setAllowNullValues (Z)V
+	public final fun setAllowTableRedefinition (Z)V
+	public final fun setExplicitNulls (Z)V
+	public final fun setIgnoreDefaultValues (Z)V
+	public final fun setIgnoreUnknownNames (Z)V
+}
+
 public final class com/akuleshov7/ktoml/TomlOutputConfig {
 	public static final field Companion Lcom/akuleshov7/ktoml/TomlOutputConfig$Companion;
 	public fun <init> ()V
@@ -142,6 +173,21 @@ public final class com/akuleshov7/ktoml/TomlOutputConfig {
 public final class com/akuleshov7/ktoml/TomlOutputConfig$Companion {
 	public final fun compliant (Lcom/akuleshov7/ktoml/TomlIndentation;ZZ)Lcom/akuleshov7/ktoml/TomlOutputConfig;
 	public static synthetic fun compliant$default (Lcom/akuleshov7/ktoml/TomlOutputConfig$Companion;Lcom/akuleshov7/ktoml/TomlIndentation;ZZILjava/lang/Object;)Lcom/akuleshov7/ktoml/TomlOutputConfig;
+}
+
+public final class com/akuleshov7/ktoml/TomlOutputConfigBuilder {
+	public final fun getAllowEscapedQuotesInLiteralStrings ()Z
+	public final fun getAllowNullValues ()Z
+	public final fun getExplicitTables ()Z
+	public final fun getIgnoreDefaultValues ()Z
+	public final fun getIgnoreNullValues ()Z
+	public final fun getIndentation ()Lcom/akuleshov7/ktoml/TomlIndentation;
+	public final fun setAllowEscapedQuotesInLiteralStrings (Z)V
+	public final fun setAllowNullValues (Z)V
+	public final fun setExplicitTables (Z)V
+	public final fun setIgnoreDefaultValues (Z)V
+	public final fun setIgnoreNullValues (Z)V
+	public final fun setIndentation (Lcom/akuleshov7/ktoml/TomlIndentation;)V
 }
 
 public abstract interface annotation class com/akuleshov7/ktoml/annotations/ExperimentalKtomlApi : java/lang/annotation/Annotation {

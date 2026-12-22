@@ -716,6 +716,15 @@ final class com.akuleshov7.ktoml.tree.nodes/TomlTable : com.akuleshov7.ktoml.tre
     final object Companion // com.akuleshov7.ktoml.tree.nodes/TomlTable.Companion|null[0]
 }
 
+final class com.akuleshov7.ktoml/TomlBuilder { // com.akuleshov7.ktoml/TomlBuilder|null[0]
+    final var serializersModule // com.akuleshov7.ktoml/TomlBuilder.serializersModule|{}serializersModule[0]
+        final fun <get-serializersModule>(): kotlinx.serialization.modules/SerializersModule // com.akuleshov7.ktoml/TomlBuilder.serializersModule.<get-serializersModule>|<get-serializersModule>(){}[0]
+        final fun <set-serializersModule>(kotlinx.serialization.modules/SerializersModule) // com.akuleshov7.ktoml/TomlBuilder.serializersModule.<set-serializersModule>|<set-serializersModule>(kotlinx.serialization.modules.SerializersModule){}[0]
+
+    final fun input(kotlin/Function1<com.akuleshov7.ktoml/TomlInputConfigBuilder, kotlin/Unit>) // com.akuleshov7.ktoml/TomlBuilder.input|input(kotlin.Function1<com.akuleshov7.ktoml.TomlInputConfigBuilder,kotlin.Unit>){}[0]
+    final fun output(kotlin/Function1<com.akuleshov7.ktoml/TomlOutputConfigBuilder, kotlin/Unit>) // com.akuleshov7.ktoml/TomlBuilder.output|output(kotlin.Function1<com.akuleshov7.ktoml.TomlOutputConfigBuilder,kotlin.Unit>){}[0]
+}
+
 final class com.akuleshov7.ktoml/TomlElement { // com.akuleshov7.ktoml/TomlElement|null[0]
     final val kind // com.akuleshov7.ktoml/TomlElement.kind|{}kind[0]
         final fun <get-kind>(): com.akuleshov7.ktoml/TomlElementKind // com.akuleshov7.ktoml/TomlElement.kind.<get-kind>|<get-kind>(){}[0]
@@ -766,6 +775,33 @@ final class com.akuleshov7.ktoml/TomlInputConfig { // com.akuleshov7.ktoml/TomlI
     }
 }
 
+final class com.akuleshov7.ktoml/TomlInputConfigBuilder { // com.akuleshov7.ktoml/TomlInputConfigBuilder|null[0]
+    final var allowEmptyToml // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowEmptyToml|{}allowEmptyToml[0]
+        final fun <get-allowEmptyToml>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowEmptyToml.<get-allowEmptyToml>|<get-allowEmptyToml>(){}[0]
+        final fun <set-allowEmptyToml>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowEmptyToml.<set-allowEmptyToml>|<set-allowEmptyToml>(kotlin.Boolean){}[0]
+    final var allowEmptyValues // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowEmptyValues|{}allowEmptyValues[0]
+        final fun <get-allowEmptyValues>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowEmptyValues.<get-allowEmptyValues>|<get-allowEmptyValues>(){}[0]
+        final fun <set-allowEmptyValues>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowEmptyValues.<set-allowEmptyValues>|<set-allowEmptyValues>(kotlin.Boolean){}[0]
+    final var allowEscapedQuotesInLiteralStrings // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowEscapedQuotesInLiteralStrings|{}allowEscapedQuotesInLiteralStrings[0]
+        final fun <get-allowEscapedQuotesInLiteralStrings>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowEscapedQuotesInLiteralStrings.<get-allowEscapedQuotesInLiteralStrings>|<get-allowEscapedQuotesInLiteralStrings>(){}[0]
+        final fun <set-allowEscapedQuotesInLiteralStrings>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowEscapedQuotesInLiteralStrings.<set-allowEscapedQuotesInLiteralStrings>|<set-allowEscapedQuotesInLiteralStrings>(kotlin.Boolean){}[0]
+    final var allowNullValues // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowNullValues|{}allowNullValues[0]
+        final fun <get-allowNullValues>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowNullValues.<get-allowNullValues>|<get-allowNullValues>(){}[0]
+        final fun <set-allowNullValues>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowNullValues.<set-allowNullValues>|<set-allowNullValues>(kotlin.Boolean){}[0]
+    final var allowTableRedefinition // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowTableRedefinition|{}allowTableRedefinition[0]
+        final fun <get-allowTableRedefinition>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowTableRedefinition.<get-allowTableRedefinition>|<get-allowTableRedefinition>(){}[0]
+        final fun <set-allowTableRedefinition>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlInputConfigBuilder.allowTableRedefinition.<set-allowTableRedefinition>|<set-allowTableRedefinition>(kotlin.Boolean){}[0]
+    final var explicitNulls // com.akuleshov7.ktoml/TomlInputConfigBuilder.explicitNulls|{}explicitNulls[0]
+        final fun <get-explicitNulls>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlInputConfigBuilder.explicitNulls.<get-explicitNulls>|<get-explicitNulls>(){}[0]
+        final fun <set-explicitNulls>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlInputConfigBuilder.explicitNulls.<set-explicitNulls>|<set-explicitNulls>(kotlin.Boolean){}[0]
+    final var ignoreDefaultValues // com.akuleshov7.ktoml/TomlInputConfigBuilder.ignoreDefaultValues|{}ignoreDefaultValues[0]
+        final fun <get-ignoreDefaultValues>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlInputConfigBuilder.ignoreDefaultValues.<get-ignoreDefaultValues>|<get-ignoreDefaultValues>(){}[0]
+        final fun <set-ignoreDefaultValues>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlInputConfigBuilder.ignoreDefaultValues.<set-ignoreDefaultValues>|<set-ignoreDefaultValues>(kotlin.Boolean){}[0]
+    final var ignoreUnknownNames // com.akuleshov7.ktoml/TomlInputConfigBuilder.ignoreUnknownNames|{}ignoreUnknownNames[0]
+        final fun <get-ignoreUnknownNames>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlInputConfigBuilder.ignoreUnknownNames.<get-ignoreUnknownNames>|<get-ignoreUnknownNames>(){}[0]
+        final fun <set-ignoreUnknownNames>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlInputConfigBuilder.ignoreUnknownNames.<set-ignoreUnknownNames>|<set-ignoreUnknownNames>(kotlin.Boolean){}[0]
+}
+
 final class com.akuleshov7.ktoml/TomlOutputConfig { // com.akuleshov7.ktoml/TomlOutputConfig|null[0]
     constructor <init>(com.akuleshov7.ktoml/TomlIndentation = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.akuleshov7.ktoml/TomlOutputConfig.<init>|<init>(com.akuleshov7.ktoml.TomlIndentation;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
     constructor <init>(com.akuleshov7.ktoml/TomlIndentation = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.akuleshov7.ktoml/TomlOutputConfig.<init>|<init>(com.akuleshov7.ktoml.TomlIndentation;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
@@ -798,6 +834,27 @@ final class com.akuleshov7.ktoml/TomlOutputConfig { // com.akuleshov7.ktoml/Toml
     final object Companion { // com.akuleshov7.ktoml/TomlOutputConfig.Companion|null[0]
         final fun compliant(com.akuleshov7.ktoml/TomlIndentation = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): com.akuleshov7.ktoml/TomlOutputConfig // com.akuleshov7.ktoml/TomlOutputConfig.Companion.compliant|compliant(com.akuleshov7.ktoml.TomlIndentation;kotlin.Boolean;kotlin.Boolean){}[0]
     }
+}
+
+final class com.akuleshov7.ktoml/TomlOutputConfigBuilder { // com.akuleshov7.ktoml/TomlOutputConfigBuilder|null[0]
+    final var allowEscapedQuotesInLiteralStrings // com.akuleshov7.ktoml/TomlOutputConfigBuilder.allowEscapedQuotesInLiteralStrings|{}allowEscapedQuotesInLiteralStrings[0]
+        final fun <get-allowEscapedQuotesInLiteralStrings>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfigBuilder.allowEscapedQuotesInLiteralStrings.<get-allowEscapedQuotesInLiteralStrings>|<get-allowEscapedQuotesInLiteralStrings>(){}[0]
+        final fun <set-allowEscapedQuotesInLiteralStrings>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlOutputConfigBuilder.allowEscapedQuotesInLiteralStrings.<set-allowEscapedQuotesInLiteralStrings>|<set-allowEscapedQuotesInLiteralStrings>(kotlin.Boolean){}[0]
+    final var allowNullValues // com.akuleshov7.ktoml/TomlOutputConfigBuilder.allowNullValues|{}allowNullValues[0]
+        final fun <get-allowNullValues>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfigBuilder.allowNullValues.<get-allowNullValues>|<get-allowNullValues>(){}[0]
+        final fun <set-allowNullValues>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlOutputConfigBuilder.allowNullValues.<set-allowNullValues>|<set-allowNullValues>(kotlin.Boolean){}[0]
+    final var explicitTables // com.akuleshov7.ktoml/TomlOutputConfigBuilder.explicitTables|{}explicitTables[0]
+        final fun <get-explicitTables>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfigBuilder.explicitTables.<get-explicitTables>|<get-explicitTables>(){}[0]
+        final fun <set-explicitTables>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlOutputConfigBuilder.explicitTables.<set-explicitTables>|<set-explicitTables>(kotlin.Boolean){}[0]
+    final var ignoreDefaultValues // com.akuleshov7.ktoml/TomlOutputConfigBuilder.ignoreDefaultValues|{}ignoreDefaultValues[0]
+        final fun <get-ignoreDefaultValues>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfigBuilder.ignoreDefaultValues.<get-ignoreDefaultValues>|<get-ignoreDefaultValues>(){}[0]
+        final fun <set-ignoreDefaultValues>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlOutputConfigBuilder.ignoreDefaultValues.<set-ignoreDefaultValues>|<set-ignoreDefaultValues>(kotlin.Boolean){}[0]
+    final var ignoreNullValues // com.akuleshov7.ktoml/TomlOutputConfigBuilder.ignoreNullValues|{}ignoreNullValues[0]
+        final fun <get-ignoreNullValues>(): kotlin/Boolean // com.akuleshov7.ktoml/TomlOutputConfigBuilder.ignoreNullValues.<get-ignoreNullValues>|<get-ignoreNullValues>(){}[0]
+        final fun <set-ignoreNullValues>(kotlin/Boolean) // com.akuleshov7.ktoml/TomlOutputConfigBuilder.ignoreNullValues.<set-ignoreNullValues>|<set-ignoreNullValues>(kotlin.Boolean){}[0]
+    final var indentation // com.akuleshov7.ktoml/TomlOutputConfigBuilder.indentation|{}indentation[0]
+        final fun <get-indentation>(): com.akuleshov7.ktoml/TomlIndentation // com.akuleshov7.ktoml/TomlOutputConfigBuilder.indentation.<get-indentation>|<get-indentation>(){}[0]
+        final fun <set-indentation>(com.akuleshov7.ktoml/TomlIndentation) // com.akuleshov7.ktoml/TomlOutputConfigBuilder.indentation.<set-indentation>|<set-indentation>(com.akuleshov7.ktoml.TomlIndentation){}[0]
 }
 
 final value class com.akuleshov7.ktoml.parsers/TomlParser { // com.akuleshov7.ktoml.parsers/TomlParser|null[0]
@@ -913,5 +970,6 @@ final fun com.akuleshov7.ktoml.utils/findPrimitiveTableInAstByName(kotlin.collec
 final fun com.akuleshov7.ktoml.utils/levenshteinDistance(kotlin/String, kotlin/String): kotlin/Int // com.akuleshov7.ktoml.utils/levenshteinDistance|levenshteinDistance(kotlin.String;kotlin.String){}[0]
 final fun com.akuleshov7.ktoml.utils/newLineChar(): kotlin/Char // com.akuleshov7.ktoml.utils/newLineChar|newLineChar(){}[0]
 final fun com.akuleshov7.ktoml.utils/strictUtf8Lines(kotlin/Function0<kotlin/ByteArray?>): kotlin.sequences/Sequence<kotlin/String> // com.akuleshov7.ktoml.utils/strictUtf8Lines|strictUtf8Lines(kotlin.Function0<kotlin.ByteArray?>){}[0]
+final fun com.akuleshov7.ktoml/Toml(com.akuleshov7.ktoml/Toml = ..., kotlin/Function1<com.akuleshov7.ktoml/TomlBuilder, kotlin/Unit>): com.akuleshov7.ktoml/Toml // com.akuleshov7.ktoml/Toml|Toml(com.akuleshov7.ktoml.Toml;kotlin.Function1<com.akuleshov7.ktoml.TomlBuilder,kotlin.Unit>){}[0]
 final inline fun <#A: reified kotlin/Any?> (com.akuleshov7.ktoml/Toml).com.akuleshov7.ktoml/decodeFromTomlElement(com.akuleshov7.ktoml/TomlElement): #A // com.akuleshov7.ktoml/decodeFromTomlElement|decodeFromTomlElement@com.akuleshov7.ktoml.Toml(com.akuleshov7.ktoml.TomlElement){0§<kotlin.Any?>}[0]
 final inline fun <#A: reified kotlin/Any?> (com.akuleshov7.ktoml/Toml).com.akuleshov7.ktoml/decodeFromTomlNode(com.akuleshov7.ktoml.tree.nodes/TomlNode): #A // com.akuleshov7.ktoml/decodeFromTomlNode|decodeFromTomlNode@com.akuleshov7.ktoml.Toml(com.akuleshov7.ktoml.tree.nodes.TomlNode){0§<kotlin.Any?>}[0]
