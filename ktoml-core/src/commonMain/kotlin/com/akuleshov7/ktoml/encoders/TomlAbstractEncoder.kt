@@ -121,7 +121,20 @@ public abstract class TomlAbstractEncoder protected constructor(
     override fun encodeInline(descriptor: SerialDescriptor): Encoder {
         // Value (inline) class always has one element
         encodeElement(descriptor, 0)
-        return this
+        return if (descriptor in unsignedDescriptors) UnsignedIntegerEncoder() else this
+    }
+
+    private fun encodeUnsigned(value: ULong) {
+        if (!encodeAsKey(value, "ULong")) {
+            appendValue(
+                // Same split as in the parser: only values that do not fit into Long are TomlUnsignedLong
+                if (value <= Long.MAX_VALUE.toULong()) {
+                    TomlLong(value.toLong(), attributes.intRepresentation)
+                } else {
+                    TomlUnsignedLong(value, attributes.intRepresentation)
+                }
+            )
+        }
     }
 
     override fun encodeString(value: String) {
@@ -344,7 +357,26 @@ public abstract class TomlAbstractEncoder protected constructor(
             serializersModule
         )
 
+    /**
+     * Unsigned serializers pass their value as the signed type of the same size, so a value above
+     * the signed maximum arrives here as a negative number and has to be converted back.
+     */
+    private inner class UnsignedIntegerEncoder : AbstractEncoder() {
+        override val serializersModule: SerializersModule = this@TomlAbstractEncoder.serializersModule
+
+        override fun encodeByte(value: Byte): Unit = encodeUnsigned(value.toUByte().toULong())
+        override fun encodeShort(value: Short): Unit = encodeUnsigned(value.toUShort().toULong())
+        override fun encodeInt(value: Int): Unit = encodeUnsigned(value.toUInt().toULong())
+        override fun encodeLong(value: Long): Unit = encodeUnsigned(value.toULong())
+    }
+
     private companion object {
+        private val unsignedDescriptors = setOf(
+            UByte.serializer().descriptor,
+            UShort.serializer().descriptor,
+            UInt.serializer().descriptor,
+            ULong.serializer().descriptor,
+        )
         private val dateTimeSerialNames = setOf(
             TomlDateTime.INSTANT_SERIAL_NAME,
             TomlDateTime.LOCAL_DATE_TIME_SERIAL_NAME,
