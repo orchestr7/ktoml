@@ -298,7 +298,7 @@ class TomlElementTest {
         val document = format.tomlParser.parseString(
             "value = [[{ a.x = 1 }]]\nlist = [[{ b = [{ a.x = 2 }] }]]\nboth = [[{ a = { x = 3 } }]]"
         )
-        val before = document.prettyStr()
+        val before = document.treeDump()
         val (value, list, both) = document.children.map { TomlElement(it) }
         repeat(2) {
             assertEquals(listOf(listOf(Nested(Point(1)))), format.decodeFromTomlElement<List<List<Nested>>>(value))
@@ -309,7 +309,7 @@ class TomlElementTest {
             assertEquals(listOf(listOf(Nested(Point(3)))), format.decodeFromTomlElement<List<List<Nested>>>(both))
         }
         // decoding must neither rewrite dotted keys nor reparent the retained nodes
-        assertEquals(before, document.prettyStr())
+        assertEquals(before, document.treeDump())
     }
 
     @Test

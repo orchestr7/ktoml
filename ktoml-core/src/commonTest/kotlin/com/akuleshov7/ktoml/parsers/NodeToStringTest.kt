@@ -13,7 +13,7 @@ import kotlin.test.assertIs
 
 /**
  * Regression tests for https://github.com/orchestr7/ktoml/issues/75:
- * [TomlNode.toString] (and therefore `prettyPrint`/`prettyStr`) must render a node exactly as the
+ * [TomlNode.toString] (and therefore `treeDump`) must render a node exactly as the
  * TOML writer does, without rewriting `" = "` sequences that belong to keys or values.
  */
 class NodeToStringTest {
@@ -76,7 +76,7 @@ class NodeToStringTest {
     }
 
     @Test
-    fun prettyStrOfNestedTreeWithLineNumbers() {
+    fun treeDumpOfNestedTreeWithLineNumbers() {
         val file = parse(
             """
                 x = "a = b"
@@ -112,12 +112,12 @@ class NodeToStringTest {
                 |             - TomlKeyValuePrimitive (z = 'g = h')[line:12]
                 |
             """.trimMargin(),
-            file.prettyStr(emitLine = true)
+            file.treeDump(emitLine = true)
         )
     }
 
     @Test
-    fun prettyStrWithoutLineNumbers() {
+    fun treeDumpWithoutLineNumbers() {
         val file = parse("[a]\nx = \"a = b\"")
 
         assertEquals(
@@ -127,7 +127,7 @@ class NodeToStringTest {
                 |         - TomlKeyValuePrimitive (x = "a = b")
                 |
             """.trimMargin(),
-            file.prettyStr()
+            file.treeDump()
         )
         // a subtree is rendered with the same format, starting at indentation level 0
         assertEquals(
@@ -136,12 +136,12 @@ class NodeToStringTest {
                 |     - TomlKeyValuePrimitive (x = "a = b")
                 |
             """.trimMargin(),
-            file.children.single().prettyStr()
+            file.children.single().treeDump()
         )
     }
 
     @Test
-    fun prettyStrKeepsMultilineValuesInsideTheTree() {
+    fun treeDumpKeepsMultilineValuesInsideTheTree() {
         val file = parse("[a]\nm = '''\n  x = 1\n\n  y'''\nn = 2")
         val multiline = file.children.single().children.first()
 
@@ -161,7 +161,20 @@ class NodeToStringTest {
                 |         - TomlKeyValuePrimitive (n = 2)[line:6]
                 |
             """.trimMargin(),
-            file.prettyStr(emitLine = true)
+            file.treeDump(emitLine = true)
+        )
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun deprecatedNamesRenderTheSameTree() {
+        val file = parse("[a]\nx = \"a = b\"")
+
+        assertEquals(file.treeDump(), file.prettyStr())
+        assertEquals(file.treeDump(emitLine = true), file.prettyStr(emitLine = true))
+        assertEquals(
+            file.treeDump(emitLine = true),
+            StringBuilder().also { TomlNode.prettyPrint(file, it, emitLine = true) }.toString()
         )
     }
 

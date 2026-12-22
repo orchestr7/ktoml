@@ -29,7 +29,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals(
             """
                 | - TomlFile (rootNode)
@@ -45,7 +45,7 @@ class ArraysOfTablesTest {
                 |             - TomlKeyValuePrimitive (b = "qwerty")
                 |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -66,7 +66,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         assertEquals(
             """
@@ -82,7 +82,7 @@ class ArraysOfTablesTest {
                 |             - TomlKeyValuePrimitive (color = "gray")
                 |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -97,7 +97,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         assertEquals(
             """
@@ -111,7 +111,7 @@ class ArraysOfTablesTest {
                 |                         - TomlKeyValuePrimitive (name = "granny smith")
                 |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -126,7 +126,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         assertEquals(
             """
@@ -139,7 +139,7 @@ class ArraysOfTablesTest {
                 |                     - TomlKeyValuePrimitive (name = "granny smith")
                 |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -157,7 +157,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         val fruitVarieties = parsedToml.children.last().children.last()
         assertEquals(3, fruitVarieties.children.size)
@@ -184,7 +184,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
     }
 
     @Test
@@ -197,7 +197,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals(
             """ 
                 | - TomlFile (rootNode)
@@ -210,7 +210,7 @@ class ArraysOfTablesTest {
                 |         - TomlArrayOfTablesElement (technical_node)
                 |
             """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
 
     }
@@ -226,7 +226,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals(
             """ 
                 | - TomlFile (rootNode)
@@ -241,7 +241,7 @@ class ArraysOfTablesTest {
                 |         - TomlArrayOfTablesElement (technical_node)
                 |
                 """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -279,7 +279,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         assertEquals(
             """ 
@@ -306,7 +306,7 @@ class ArraysOfTablesTest {
                     |     - TomlTable ([vegetables])
                     |         - TomlKeyValuePrimitive (outSideOfArray = true)
                     |
-            """.trimMargin(), parsedToml.prettyStr()
+            """.trimMargin(), parsedToml.treeDump()
         )
     }
 
@@ -330,7 +330,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals(
             """
             | - TomlFile (rootNode)
@@ -350,7 +350,7 @@ class ArraysOfTablesTest {
             |             - TomlKeyValuePrimitive (name = 5)
             |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -376,7 +376,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
 
     }
@@ -395,7 +395,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         assertEquals(
             """
@@ -415,7 +415,7 @@ class ArraysOfTablesTest {
                         |                 - TomlTable ([a.b.c])
                         |                     - TomlStubEmptyNode (technical_node)
                         |
-        """.trimMargin(), parsedToml.prettyStr()
+        """.trimMargin(), parsedToml.treeDump()
         )
     }
 
@@ -439,7 +439,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         assertEquals(
             """
@@ -458,7 +458,7 @@ class ArraysOfTablesTest {
                 |             - TomlKeyValuePrimitive (name = 5)
                 |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -474,7 +474,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         assertEquals(
             """
@@ -491,7 +491,7 @@ class ArraysOfTablesTest {
                 |                 - TomlStubEmptyNode (technical_node)
                 |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -515,7 +515,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals(
             """
                 | - TomlFile (rootNode)
@@ -534,7 +534,7 @@ class ArraysOfTablesTest {
                 |             - TomlKeyValuePrimitive (name = 5)
                 |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -553,7 +553,7 @@ class ArraysOfTablesTest {
 
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals(
             """
                 | - TomlFile (rootNode)
@@ -567,7 +567,7 @@ class ArraysOfTablesTest {
                 |                     - TomlKeyValuePrimitive (name = 4)
                 |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -586,7 +586,7 @@ class ArraysOfTablesTest {
         """.trimIndent()
 
         val parsedToml = tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         assertEquals(
             """
@@ -602,7 +602,7 @@ class ArraysOfTablesTest {
                 |                 - TomlKeyValuePrimitive (shape = "round")
                 |
                """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -645,7 +645,7 @@ class ArraysOfTablesTest {
                 |                     - TomlKeyValuePrimitive (b = 8)
                 |
                """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 

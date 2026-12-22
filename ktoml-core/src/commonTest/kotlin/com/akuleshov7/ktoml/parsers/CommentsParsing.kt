@@ -18,7 +18,7 @@ class CommentsParsing {
                 test = 1
         """.trimIndent()
         val parsedToml = Toml.tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
 
         val tableA = parsedToml.findTableInAstByName("a")!!
         val tableB = tableA.findTableInAstByName("a.b")?.getFirstChild()!!

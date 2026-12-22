@@ -72,7 +72,7 @@ class DottedKeyParserTest {
         """.trimIndent()
 
         val parsedToml = Toml.tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals(
             """
                 | - TomlFile (rootNode)
@@ -84,7 +84,7 @@ class DottedKeyParserTest {
                 |                         - TomlKeyValuePrimitive (d = 10)
                 |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -96,7 +96,7 @@ class DottedKeyParserTest {
         """.trimIndent()
 
         val parsedToml = Toml.tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals(
             """
                  | - TomlFile (rootNode)
@@ -107,7 +107,7 @@ class DottedKeyParserTest {
                  |         - TomlStubEmptyNode (technical_node)
                  |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 
@@ -119,7 +119,7 @@ class DottedKeyParserTest {
         """.trimIndent()
 
         val parsedToml = Toml.tomlParser.parseString(string)
-        parsedToml.prettyPrint()
+        println(parsedToml.treeDump())
         assertEquals(
             """
                  | - TomlFile (rootNode)
@@ -129,7 +129,7 @@ class DottedKeyParserTest {
                  |                 - TomlKeyValuePrimitive (d = 10)
                  |
         """.trimMargin(),
-            parsedToml.prettyStr()
+            parsedToml.treeDump()
         )
     }
 

@@ -441,30 +441,43 @@ public sealed class TomlNode(
     }
 
     /**
-     * print the structure of parsed AST tree
-     * Each node is printed as ` - NodeClass (text)`, where `text` is the node's [toString]: the TOML that the writer
-     * emits for it (for example `x = "a = b"`), or a label such as `[table]` or `rootNode`. When this text spans
-     * several lines (for example a multiline string), each following line is printed after a ` | ` gutter
-     * placed under the node's ` - ` marker (just ` |` for an empty line), so the text after the gutter is unchanged.
+     * Returns the structure of the parsed AST as text, for debugging. The output is a tree of nodes, not a TOML
+     * document: use the encoder or [com.akuleshov7.ktoml.writers.TomlWriter] to get formatted TOML. The format is
+     * meant for people and can change between versions.
      *
+     * Each node is rendered as ` - NodeClass (text)`, where `text` is the node's [toString]: the TOML that the writer
+     * emits for it (for example `x = "a = b"`), or a label such as `[table]` or `rootNode`. When this text spans
+     * several lines (for example a multiline string), each following line is placed after a ` | ` gutter
+     * under the node's ` - ` marker (just ` |` for an empty line), so the text after the gutter is unchanged.
+     *
+     * @param emitLine - if true - will add the line number of each node
+     * @return the string with AST tree visual representation
+     */
+    public fun treeDump(emitLine: Boolean = false): String = buildString {
+        appendTreeDump(this@TomlNode, this, emitLine, 0)
+    }
+
+    /**
      * @param emitLine - if true - will print line number in this debug print
      */
+    @Deprecated(
+        "This prints the AST, not formatted TOML. Print the result of treeDump instead",
+        ReplaceWith("println(treeDump(emitLine))")
+    )
     @Suppress("DEBUG_PRINT")
     public fun prettyPrint(emitLine: Boolean = false) {
-        val sb = StringBuilder()
-        prettyPrint(this, sb, emitLine)
-        println(sb.toString())
+        println(treeDump(emitLine))
     }
 
     /**
      * @param emitLine - if true - will print line number in this debug print
      * @return the string with AST tree visual representation
      */
-    public fun prettyStr(emitLine: Boolean = false): String {
-        val sb = StringBuilder()
-        prettyPrint(this, sb, emitLine)
-        return sb.toString()
-    }
+    @Deprecated(
+        "Renamed to treeDump: it renders the AST, not formatted TOML",
+        ReplaceWith("treeDump(emitLine)")
+    )
+    public fun prettyStr(emitLine: Boolean = false): String = treeDump(emitLine)
 
     /**
      * This method returns all available table names that can be found in this particular TOML file
@@ -597,17 +610,30 @@ public sealed class TomlNode(
          * @param result string builder where the result is stored
          * @param emitLine if true - will print line number in this debug print
          */
+        @Deprecated(
+            "Use treeDump of the node: this renders the AST, not formatted TOML",
+            ReplaceWith("result.append(node.treeDump(emitLine))")
+        )
         public fun prettyPrint(
             node: TomlNode,
             result: StringBuilder,
             emitLine: Boolean = false,
             level: Int = 0
         ) {
+            appendTreeDump(node, result, emitLine, level)
+        }
+
+        private fun appendTreeDump(
+            node: TomlNode,
+            result: StringBuilder,
+            emitLine: Boolean,
+            level: Int
+        ) {
             val spaces = " ".repeat(INDENTING_LEVEL * level)
             // we are using print() method here instead of toString()
             result.append("$spaces - ${node.print(emitLine, spaces)}")
             node.children.forEach { child ->
-                prettyPrint(child, result, emitLine, level + 1)
+                appendTreeDump(child, result, emitLine, level + 1)
             }
         }
     }
