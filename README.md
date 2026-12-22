@@ -333,6 +333,23 @@ Toml(
 )
 ```
 
+You can also build an instance with the experimental builder, the same way as `Json { }` in kotlinx.serialization.
+Create the instance once and reuse it. Options you don't set keep the values of `from`, which defaults to `Toml.Default`:
+
+```kotlin
+@OptIn(ExperimentalKtomlApi::class)
+val toml = Toml {
+    input { ignoreUnknownNames = true }
+    output { indentation = TomlIndentation.TWO_SPACES }
+}
+
+// start from an existing instance and change only some options
+@OptIn(ExperimentalKtomlApi::class)
+val strictToml = Toml(from = toml) {
+    input { allowTableRedefinition = false }
+}
+```
+
 ## How ktoml works: examples
 :heavy_exclamation_mark: You can check how below examples work in [decoding ReadMeExampleTest](https://github.com/orchestr7/ktoml/blob/main/ktoml-core/src/commonTest/kotlin/com/akuleshov7/ktoml/decoders/ReadMeExampleTest.kt) and [encoding ReadMeExampleTest](https://github.com/orchestr7/ktoml/blob/main/ktoml-core/src/commonTest/kotlin/com/akuleshov7/ktoml/encoders/ReadMeExampleTest.kt).
 
