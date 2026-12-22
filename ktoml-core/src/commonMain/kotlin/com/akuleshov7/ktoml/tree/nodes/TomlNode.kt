@@ -12,6 +12,7 @@ import com.akuleshov7.ktoml.exceptions.InternalAstException
 import com.akuleshov7.ktoml.exceptions.ParseException
 import com.akuleshov7.ktoml.tree.nodes.pairs.keys.TomlKey
 import com.akuleshov7.ktoml.tree.nodes.pairs.values.TomlValue
+import com.akuleshov7.ktoml.utils.newLineChar
 import com.akuleshov7.ktoml.writers.TomlEmitter
 
 @InternalKtomlApi
@@ -441,8 +442,10 @@ public sealed class TomlNode(
 
     /**
      * print the structure of parsed AST tree
-     * Important: as prettyPrint calls toString() of the node, and not just prints the value, but emits and reconstruct a source string,
-     * so in some cases (for example in case of multiline strings) it can work incorrectly.
+     * Each node is printed as ` - NodeClass (text)`, where `text` is the node's [toString]: the TOML that the writer
+     * emits for it (for example `x = "a = b"`), or a label such as `[table]` or `rootNode`. When this text spans
+     * several lines (for example a multiline string), each following line is printed after a ` | ` gutter
+     * placed under the node's ` - ` marker (just ` |` for an empty line), so the text after the gutter is unchanged.
      *
      * @param emitLine - if true - will print line number in this debug print
      */
@@ -562,8 +565,25 @@ public sealed class TomlNode(
      */
     override fun toString(): String = Toml.tomlWriter.writeNode(this)
 
-    internal fun print(emitLine: Boolean = false): String =
-        "${this::class.simpleName} ($this)${if (emitLine) "[line:${this.lineNo}]" else ""}\n"
+    /**
+     * @param emitLine if true - will print line number in this debug print
+     * @param indent indentation of this node in the tree, used before the gutter of continuation lines
+     * @return one entry of the AST tree visual representation, without the leading indentation and marker
+     */
+    internal fun print(emitLine: Boolean = false, indent: String = ""): String {
+        val text = toString()
+            .split(newLineChar())
+            .mapIndexed { index, line ->
+                when {
+                    index == 0 -> line
+                    line.isEmpty() -> "$indent |"
+                    else -> "$indent | $line"
+                }
+            }
+            .joinToString(newLineChar().toString())
+
+        return "${this::class.simpleName} ($text)${if (emitLine) "[line:${this.lineNo}]" else ""}\n"
+    }
 
     public companion object {
         // number of spaces that is used to indent levels
@@ -585,7 +605,7 @@ public sealed class TomlNode(
         ) {
             val spaces = " ".repeat(INDENTING_LEVEL * level)
             // we are using print() method here instead of toString()
-            result.append("$spaces - ${node.print(emitLine)}")
+            result.append("$spaces - ${node.print(emitLine, spaces)}")
             node.children.forEach { child ->
                 prettyPrint(child, result, emitLine, level + 1)
             }

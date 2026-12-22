@@ -45,11 +45,11 @@ class SetLineNoTest {
                  |             - TomlArrayOfTablesElement (technical_node)[line:10]
                  |                 - TomlKeyValuePrimitive (test = 1)[line:11]
                  |                 - TomlKeyValuePrimitive (mlls = '''
-                 |      1
-                 |      2
-                 |      3
-                 |
-                 |''')[line:13]
+                 |                 |       1
+                 |                 |       2
+                 |                 |       3
+                 |                 |
+                 |                 | ''')[line:13]
                  |                 - TomlKeyValueArray (mla = [ "a", "b", "c" ])[line:19]
                  |
             """.trimMargin(),
@@ -73,11 +73,11 @@ class SetLineNoTest {
             """
                  | - TomlFile (rootNode)[line:0]
                  |     - TomlKeyValuePrimitive (mlls = '''
-                 |1
-                 |
-                 |2
-                 |3
-                 |''')[line:3]
+                 |     | 1
+                 |     |
+                 |     | 2
+                 |     | 3
+                 |     | ''')[line:3]
                  |
             """.trimMargin(),
             parsedToml.prettyStr(true)

@@ -140,6 +140,31 @@ class NodeToStringTest {
         )
     }
 
+    @Test
+    fun prettyStrKeepsMultilineValuesInsideTheTree() {
+        val file = parse("[a]\nm = '''\n  x = 1\n\n  y'''\nn = 2")
+        val multiline = file.children.single().children.first()
+
+        // toString() is the writer's TOML text, without any tree decoration
+        // (the writer currently puts the closing delimiter on its own line)
+        assertEquals("m = '''\n  x = 1\n\n  y\n'''", multiline.toString())
+        // in the tree, every continuation line is placed after a gutter under the node's marker
+        assertEquals(
+            """
+                | - TomlFile (rootNode)[line:0]
+                |     - TomlTable ([a])[line:1]
+                |         - TomlKeyValuePrimitive (m = '''
+                |         |   x = 1
+                |         |
+                |         |   y
+                |         | ''')[line:2]
+                |         - TomlKeyValuePrimitive (n = 2)[line:6]
+                |
+            """.trimMargin(),
+            file.prettyStr(emitLine = true)
+        )
+    }
+
     @Serializable
     data class Values(
         val x: String,
