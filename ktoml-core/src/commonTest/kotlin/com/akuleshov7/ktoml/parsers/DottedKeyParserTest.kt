@@ -81,7 +81,7 @@ class DottedKeyParserTest {
                 |             - TomlTable (["a.b.c".f.e])
                 |                 - TomlTable (["a.b.c".f.e.g])
                 |                     - TomlTable (["a.b.c".f.e.g."a.b.c"])
-                |                         - TomlKeyValuePrimitive (d=10)
+                |                         - TomlKeyValuePrimitive (d = 10)
                 |
         """.trimMargin(),
             parsedToml.prettyStr()
@@ -102,7 +102,7 @@ class DottedKeyParserTest {
                  | - TomlFile (rootNode)
                  |     - TomlTable ([a])
                  |         - TomlTable ([a."a.b.c"])
-                 |             - TomlKeyValuePrimitive (d=10)
+                 |             - TomlKeyValuePrimitive (d = 10)
                  |     - TomlTable (["a.b.c"])
                  |         - TomlStubEmptyNode (technical_node)
                  |
@@ -126,7 +126,7 @@ class DottedKeyParserTest {
                  |     - TomlTable (["a.b.c"])
                  |         - TomlTable (["a.b.c".a])
                  |             - TomlTable (["a.b.c".a."a.b.c"])
-                 |                 - TomlKeyValuePrimitive (d=10)
+                 |                 - TomlKeyValuePrimitive (d = 10)
                  |
         """.trimMargin(),
             parsedToml.prettyStr()

@@ -555,12 +555,12 @@ public sealed class TomlNode(
         }
     }
 
-    // Todo: Do we keep whitespace in pairs and change parser tests? Trim it and
-    // maintain compatibility? Add a "formatting" option later?
-    override fun toString(): String =
-        Toml.tomlWriter
-            .writeNode(this)
-            .replace(" = ", "=")
+    /**
+     * Renders this node as TOML text using the default [Toml.tomlWriter], e.g. `x = "a = b"`
+     * for a key-value pair. The text is not post-processed, so keys and values are kept exactly
+     * as the writer emits them. Some nodes (tables, the file root, technical nodes) override this.
+     */
+    override fun toString(): String = Toml.tomlWriter.writeNode(this)
 
     internal fun print(emitLine: Boolean = false): String =
         "${this::class.simpleName} ($this)${if (emitLine) "[line:${this.lineNo}]" else ""}\n"
