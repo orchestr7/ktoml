@@ -55,6 +55,20 @@ class MapEncoderTest {
     }
 
     @Test
+    fun emptyMapKeyIsQuoted() {
+        @Serializable
+        data class File(val map: Map<String, String>)
+
+        assertEncodedEquals(
+            value = File(mapOf("" to "default")),
+            expectedToml = """
+                [map]
+                    "" = "default"
+            """.trimIndent()
+        )
+    }
+
+    @Test
     fun mapAsInlineTableTest() {
         @Serializable
         data class File(
