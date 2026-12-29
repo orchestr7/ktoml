@@ -14,7 +14,7 @@ private val bareKeyCharSet = (('A'..'Z') + ('a'..'z') + ('0'..'9') + '-' + '_')
  *
  * @return `true` if this key is a bare key.
  */
-internal fun String.isBareKey() = all { it in bareKeyCharSet }
+internal fun String.isBareKey() = isNotEmpty() && all { it in bareKeyCharSet }
 
 /**
  * Returns true if the specified key contains at least one unescaped double
