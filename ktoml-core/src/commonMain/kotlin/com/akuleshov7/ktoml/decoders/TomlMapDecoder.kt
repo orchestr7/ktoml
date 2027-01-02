@@ -143,12 +143,12 @@ public class TomlMapDecoder private constructor(
         skipStubs()
         return when (val processedNode = rootNode.children[decodingElementIndex]) {
             is TomlKeyValueArray -> if (index % 2 == 0) {
-                processedNode.key.toString() as T
+                processedNode.name as T
             } else {
                 decodeTomlKeyValueArray(processedNode, deserializer)
             }
             is TomlKeyValue -> if (index % 2 == 0) {
-                processedNode.key.toString() as T
+                processedNode.name as T
             } else {
                 decodeTomlKeyValue(processedNode, deserializer)
             }
